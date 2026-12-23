@@ -11,7 +11,8 @@ T('Workflow: nach dem Bau erst Selbsttest, dann echte Rotation, dann APK benenne
 T('Workflow nutzt die Secrets ANDROID_KEYSTORE2_B64 / _PASS / ANDROID_KEY2_ALIAS und reicht den alten Schlüssel durch',/secrets\.ANDROID_KEYSTORE2_B64/.test(wf)&&/secrets\.ANDROID_KEYSTORE2_PASS/.test(wf)&&/secrets\.ANDROID_KEY2_ALIAS/.test(wf)&&/KS_PASS: \$\{\{ secrets\.ANDROID_KEYSTORE_PASS/.test(wf));
 /* kein Schlüsselmaterial im Repo */
 const files=cp.execSync('git ls-files',{cwd:ROOT}).toString().split('\n').filter(Boolean);
-T('Kein weiterer Schlüssel im Repo (nur der alte, ausgemusterte signing/sunshine.p12)',!files.some(f=>/\.(p12|jks|keystore|pfx|pem)$/i.test(f)&&f!=='signing/sunshine.p12'),files.filter(f=>/\.(p12|jks|keystore|pfx|pem)$/i.test(f)));
+const ALT=/\.beta"/.test(fs.readFileSync(path.join(ROOT,'capacitor.config.json'),'utf8'))?'':'signing/sunshine.p12';   // nur in der Haupt-App liegt der alte, ausgemusterte Schlüssel noch im Repo
+const KEYS=files.filter(f=>/\.(p12|jks|keystore|pfx|pem)$/i.test(f)&&f!==ALT);T('Keine Schlüsseldatei im Repo (Haupt-App: nur der ausgemusterte alte)',KEYS.length===0,KEYS);
 const leak=files.filter(f=>!/\.(png|jpg|jpeg|gif|mp4|webp|ico|sf2|sf3|wav|mp3|zip|woff2?)$/i.test(f)&&!/^tests\/signing_test\.cjs$/.test(f)&&!/^www\/assets\//.test(f)).filter(f=>{try{const t=fs.readFileSync(path.join(ROOT,f),'utf8');return /-----BEGIN (RSA |EC |ENCRYPTED )?PRIVATE KEY-----/.test(t)||/MIIK[A-Za-z0-9+\/]{200,}/.test(t)}catch(e){return false}});
 T('Kein privater Schlüssel und kein Base64-Keystore in Textdateien',leak.length===0,leak);
 /* Ablauf mit Attrappen-apksigner */

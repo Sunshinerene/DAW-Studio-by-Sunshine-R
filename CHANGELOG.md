@@ -2,6 +2,165 @@
 <!-- Pflege: Ganz oben einen neuen Abschnitt „## Version · Datum · Titel“ anlegen, darunter die Neuerungen als Stichpunkte.
      Der oberste Abschnitt wird (1) in die App eingebaut („Was ist neu“) und (2) bei GitHub als Release-Text veröffentlicht. -->
 
+## 1.77 · 2026-12-23 · Dateien werden in der Android-App wirklich gespeichert
+- Fix: **Exporte und Sicherungen landen jetzt als Datei auf dem Handy.** In der Android-App fehlte bisher der Teil, der Dateien schreibt: „Alles sichern“ und der Export (WAV, MP3, Opus, MIDI, Stems) konnten „gespeichert“ melden, obwohl keine Datei entstand. Ab jetzt liegt alles unter **Download/SunshineDAW**, und die Meldung nennt den Ort. Klappt das Speichern nicht (z. B. Speicher voll), sagt die App das. **Dafür ist einmal die neue APK nötig.**
+- Fix: **Wöchentliche Sicherung** – sie konnte in der Android-App nie laufen. Jetzt schreibt sie still nach **Download/SunshineDAW/Sicherung** (die letzten 4 bleiben). Weil frühere Sicherungen nur scheinbar existieren, wird nach dem Update beim ersten Start gleich eine angelegt, sofern gerade keine Musik läuft.
+- Besser: **Große Sicherungen** werden Stück für Stück geschrieben und gelesen, statt komplett in den Arbeitsspeicher zu passen. Ist die Datenmenge für die stille Sicherung zu groß (über 250 MB), erinnert dich die App stattdessen. Alte Sicherungen lassen sich weiter einlesen; beschädigte werden erkannt.
+- Neu in der Haupt-App: **Alles aus der Beta seit 1.50** – DJ-light mit Pult-Optik, DJ Sunny, Titel überblenden, Wellenform & Marker, freier Equalizer, Playlists und Klangprofile. Du findest es unter **Optionen → Labor (Beta)**, einzeln einschaltbar. **Jam** bleibt vorerst in der Test-App „DAW Beta“, weil Funktionen und Bedienung noch überarbeitet werden.
+
+## 1.76 · 2026-12-11 · Jam: Dauer – Schleifen laufen weiter, bis du sie abstellst (Live-Session)
+- Neu: Die Betriebsart-Taste hat jetzt drei Stufen: **Einzelschuss → Halten → Dauer**. Bei **„Dauer“** startet ein Tipp auf einen Pad den Slice als **Schleife, die ohne Festhalten weiterläuft**, bis du denselben Pad wieder antippst. Pro Spur läuft ein Slice: Tippst du einen anderen Pad derselben Spur, löst er den ersten ab; verschiedene Spuren laufen parallel.
+- Neu: Laufende Pads leuchten und pulsieren. Die Schleifen **laufen über Seitenwechsel und Ansichtswechsel weiter**; die rote Taste **„■ Stopp“** beendet alle auf einmal. Mit „Quant.“ starten und stoppen sie auf dem Raster.
+- Neu: Auf der **Fläche** bleibt der Ton bei „Dauer“ nach dem Loslassen stehen; ein neuer Fingerdruck verschiebt ihn (Spur, Tonhöhe), die Marke bleibt sichtbar, „■ Stopp“ beendet ihn.
+- Gut zu wissen: Alles läuft über den Jam-Ausgang, daher hält der **Rückblick** deine Live-Session fest und du kannst sie als Spur in die DAW übernehmen. Schließen oder Neu laden des Jam beendet die Schleifen. Der Wechsel zu „Einzelschuss/Halten“ lässt laufende Pad-Schleifen weiterlaufen. Nur Live-Update nötig, keine neue APK.
+
+## 1.75 · 2026-12-10 · DJ-light: Beat-Sync (Takt-Anfang) und BPM ×2/÷2
+- Neu: **Sync legt das Deck auf den Schlag.** Bisher glich Sync nur das Tempo an. Jetzt erkennt die App beim Laden auch, **wo die Schläge im Titel liegen** (Raster aus Periode und erstem Schlag). Läuft das andere Deck, drückst du „Sync“, und das Deck rückt um **höchstens einen halben Schlag** so, dass seine Bassdrums auf denen des anderen liegen. Steht es noch, merkt sich Sync das: **beim Start** (solange das andere läuft) setzt es auf dem Schlag ein. Auch Automix legt das nächste Deck jetzt auf den Schlag.
+- Neu: **Nachmessen nach dem Sprung.** Ein Sprung im Audio-Element stockt kurz. Die App misst deshalb nach dem Sprung noch einmal nach, lernt die Haltezeit deines Geräts und korrigiert einmal nach, wenn der Rest über 30 ms liegt.
+- Neu: Die Tempo-Erkennung ist **genauer** (Periode auf etwa 0,05 % statt auf 0,1 BPM gerundet), das hält das Raster auch weit hinten im Titel stabil.
+- Neu: Neben der BPM-Anzeige jedes Decks steht der Knopf **„×1“**. Liegt die erkannte BPM um die **Hälfte oder das Doppelte** daneben, schaltest du mit jedem Tipp weiter: ×1 → ×2 → ÷2 → ×1. Sync, Loop-Länge und Anzeige rechnen mit dem gewählten Wert.
+- Hinweis: Das Raster ist eine **Schätzung** aus einem Ausschnitt von etwa 45 Sekunden. Bei Titeln mit **wechselndem Tempo** (live gespielt, mit Tempowechsel) oder ohne Bassdrum kann es abweichen, dann hilft Nudge wie bisher. Bei **sehr großen MP3/OGG-Dateien** (DJ-Sets, die nicht komplett dekodiert werden) ist die Lage der Schläge nicht bekannt, Sync gleicht dann nur das Tempo an und sagt es. Bei „÷2“ ist offen, welcher zweite Schlag gemeint ist; ×2 ist sicherer. Die Abspielposition im Handy schwankt um etwa 20 bis 30 ms, genauer als das wird es nicht. Nur Live-Update nötig, keine neue APK.
+
+## 1.74 · 2026-12-10 · Jam: Jam-Takt, Quantisieren und Rückblick-Loop auf dem ersten Ton
+- Neu: **Jam-Takt.** Im Jam läuft eine Uhr mit dem Tempo deines Projekts (ab dem Öffnen). Vier Punkte oben zeigen den Schlag (1-2-3-4), die **„Klick“**-Taste gibt auf jedem Schlag einen Metronom-Klick (der Klick landet nie im Rückblick).
+- Neu: **„Quant.“** (Aus → 1/4 → 1/8 → 1/16): Pads und Fläche starten erst auf dem nächsten Schlag, Achtel oder Sechzehntel statt sofort – dein Spiel klingt auf dem Raster. Auch ein sehr kurzer Tipp bei „Halten“ wird nicht verschluckt: Er wartet auf den Schlag und klingt kurz.
+- Neu: Im Rückblick-Fenster beginnt die Schleife auf Wunsch **auf dem ersten Ton** („Auf ersten Ton“, Standard an): Die Stille davor wandert ans Ende, mit kurzer Überblendung an der Naht. Zusammen mit „Quant.“ ergibt das Loops, die sauber auf dem Schlag beginnen, wenn du auf dem Raster gespielt hast.
+- Hinweis: Die Länge des Loops bleibt, wie gewählt, genau 1/2/4/8 Takte. Ändert sich das Projekt-Tempo, passt sich das Raster an. Nur Live-Update nötig, keine neue APK.
+
+## 1.73 · 2026-12-10 · Jam: Rückblick (Gespieltes nachträglich festhalten) und Originalton von Hand
+- Neu: **„⏪ Rückblick“** im Jam. Solange der Jam offen ist, hört die App mit, was du in den Pads und auf der Fläche spielst (nur die Jam-Töne, nicht das Projekt; die letzten 40 Sekunden). Tippst du auf „Rückblick“, hast du das **zuletzt Gespielte nachträglich** – auch das, was du gar nicht aufnehmen wolltest. Wähle **1, 2, 4 oder 8 Takte** (nach dem Projekt-Tempo), sieh die Wellenform mit Taktstrichen und höre den Ausschnitt als **Schleife** an. „Neu erfassen“ holt den aktuellen Stand.
+- Neu: **„＋ In DAW-Spur“** legt den Ausschnitt als **neue Audio-Spur „Jam-Loop“** im Projekt an (Stereo, mit einem Rückgängig-Schritt). Das ist der einzige Weg, auf dem der Jam dein Projekt verändert – ohne diese Taste bleibt es unberührt.
+- Neu: Bei **„Tonart“** wählst du mit **„Original: A“** von Hand, welcher Ton die Originaltonhöhe (Mitte) ist; „Auto“ nimmt den erkannten. Die Tonzeilen und die Marke zeigen die Notennamen entsprechend.
+- Hinweis: Der Loop beginnt dort, wo das gewählte Fenster beginnt, nicht zwingend auf dem Takt. Die Rückblick-Aufnahme braucht etwa 15 MB Arbeitsspeicher, solange der Jam offen ist; beim Schließen ist sie weg. Nur Live-Update nötig, keine neue APK.
+
+## 1.72 · 2026-12-10 · Jam: Tonart-Einrasten auf der Spielfläche
+- Neu: Auf der **Fläche** gibt es die Taste **„Tonart“**. Ist sie an, rastet die Tonhöhe nicht mehr auf alle Halbtöne, sondern **nur auf die Töne der Tonart** ein. Die Tonart erkennt die App aus deinen Spuren (ohne Schlagzeug) und zeigt sie auf der Taste, zum Beispiel „Tonart · Am“. **Mitte = Grundton** (Originaltonhöhe), nach oben und unten ±12 Halbtöne. Die erlaubten Töne erscheinen als **Zeilen mit Notennamen** auf der Fläche, die Grundton-Zeilen leuchten in der Spurfarbe; die Marke unter dem Finger zeigt Ton und Halbtöne („E · +7 HT“).
+- Neu: **„Skala“** wechselt die Tonleiter: **Auto** (Dur oder Moll wie erkannt), **Dur**, **Moll** oder **Penta** (Pentatonik: klingt fast immer gut). Aus = wie bisher mit „Raster“ (ganze Halbtöne) oder frei.
+- Besser: Haben alle Spuren einen Klammer-Zusatz wie „Titel (Drums)“, zeigt der Jam nur „Drums“ – bei Pads und bei der Spurwahl der Fläche (der volle Name steht im Tooltip).
+- Hinweis: Die Tonart ist eine Schätzung (bei Mischungen oder wenig Melodie auch mal daneben). Das Einrasten gilt für den **Grundton als Mitte**: Passt das Sample selbst nicht zum Grundton, klingt es trotzdem eingerastet nach der Tonart, aber nicht zwingend harmonisch zur Musik. Nur Live-Update nötig, keine neue APK.
+
+## 1.71 · 2026-12-10 · Labor: Jam, Stufe 2 – die Spielfläche
+- Neu: Im Jam gibt es oben die Umschaltung **„Pads | Fläche“**. Die **Fläche** ist eine große Spielfläche für **eine** Spur (Spurwahl oben): **links/rechts** wählt den Slice (vier Spalten), **hoch/runter** die Tonhöhe, **±12 Halbtöne** (ganz oben eine Oktave höher, ganz unten eine Oktave tiefer, Mitte = Original). Wischen ändert die Tonhöhe weich, in eine andere Spalte wischen spielt deren Slice. Eine Marke unter dem Finger zeigt die Tonhöhe (zum Beispiel „+6 HT“), die gespielte Spalte leuchtet; bis zu drei Finger gleichzeitig.
+- Neu: **„Raster“** rastet die Tonhöhe auf ganze Halbtöne ein (Standard); ausgeschaltet gleitet sie frei. **„Halten“** wiederholt den Slice, solange der Finger auf der Fläche liegt; **„Einzelschuss“** spielt ihn einmal zu Ende, auch wenn du loslässt.
+- Behoben: Im Hochformat war die Kopfzeile des Jam zu breit, der Bildschirm ließ sich seitlich verschieben. Die Kopfzeile bricht jetzt in eine zweite Zeile um.
+- Hinweis: Die Tonhöhe ändert wie bei einer Schallplatte auch das Tempo des Slices (höher = schneller); Tonart-Einrasten und die Rückblick-Aufnahme folgen. Der Jam **verändert dein Projekt nicht**. Nur Live-Update nötig, keine neue APK.
+
+## 1.70 · 2026-12-09 · Labor: Jam, Stufe 1 – spielbare Pads aus deinen Spuren
+- Neu: Labor-Idee **„Jam: Pads aus deinen Spuren“**. Ist sie an, erscheint im Menü (☰) der Punkt **„🎹 Jam“**: ein Vollbild-Bildschirm, in dem jede Audio-Spur deines Projekts eine Pad-Reihe mit **vier Slices** ist (an den Anschlägen geschnitten, bei Spuren ohne klare Anschläge im Beat-Raster, jeweils aus den ersten vier Takten; Schlagzeug-artige Spuren werden an den Anschlägen geschnitten, gleichmäßige Spuren wie Akkorde im Beat-Raster).
+- Neu: **Antippen spielt den Slice** über den Master der DAW, mehrere Finger gleichzeitig sind möglich. „Einzelschuss“ lässt ihn ausklingen, „Halten“ spielt nur, solange du drückst. Mit „Neu einlesen“ werden die Slices nach Änderungen am Projekt neu berechnet; bei mehr als vier Spuren blätterst du seitenweise.
+- Hinweis: Der Jam **verändert dein Projekt nicht** (keine neuen Spuren, kein Rückgängig-Schritt). Das ist die erste Stufe: Tonart-Einrasten, die Spielfläche (Fläche/Neigung) und die Rückblick-Aufnahme mit „In DAW-Spur“ folgen. Aus = kein Menüpunkt, alles wie vorher. Nur Live-Update nötig, keine neue APK.
+
+## 1.69 · 2026-12-01 · Signatur: neuer Schlüssel für die Beta-App (Vorbereitung)
+- Neu: Der Build kann die App jetzt mit einem **neuen, geheimen Schlüssel** signieren und legt dazu einen **Herkunftsnachweis zum bisherigen Schlüssel** bei (Android-Schlüsselwechsel, Signaturschema v3). Dein Android akzeptiert das Update über die installierte App, **die Daten bleiben erhalten**.
+- Neu: Ein **Selbsttest** mit Wegwerf-Schlüsseln läuft bei jedem Build mit und prüft, dass der Schlüsselwechsel technisch funktioniert – ohne dass dafür etwas hinterlegt sein muss.
+- Neu: Der Wechsel passiert erst, wenn die drei neuen Geheimnisse im Repo eingetragen sind (ANDROID_KEYSTORE2_B64, ANDROID_KEYSTORE2_PASS, ANDROID_KEY2_ALIAS). Fehlen sie, bleibt alles wie bisher; passt etwas nicht, bricht der Build ab, statt eine APK mit falscher Signatur auszuliefern.
+- Hinweis: Das ist die **Generalprobe an der Beta-App** für den späteren Wechsel im Haupt-Repo. Da sich die App-Hülle ändert, meldet die App „neue App-Version nötig“ – die neue APK installierst du einmal über die bisherige. Sichere vorher die Daten (Optionen → Sicherung), für den Fall, dass Android das Update ablehnt.
+
+## 1.68 · 2026-12-01 · DJ-Pult: Regler groß einstellen
+- Neu: **Knopf „Regler“** oben in der Pult-Ansicht (neben „Look“): öffnet ein **großes Fenster** mit breiten senkrechten Schiebern für **Gain, Höhen, Mitte und Bass** beider Decks – viel leichter zu greifen als die kleinen Drehknöpfe im Mischpult.
+- Neu: Unter jedem Schieber zeigt ein Wert-Knopf den Wert in dB (leuchtet in der Deck-Farbe, solange er verstellt ist); antippen setzt auf 0 dB zurück, ebenso ein Doppeltipp auf den Schieber. Kleine Ausschläge rasten in der Mitte ein.
+- Neu: Die Schieber im Fenster und die Knöpfe im Mischpult sind **dieselben Einstellungen** – was du im Fenster verstellst, dreht den Knopf mit. Schließen mit „Fertig“ oder der Zurück-Taste (der DJ-Bildschirm bleibt offen). Im Hochformat schließt sich das Fenster von selbst.
+- Hinweis: Die Knöpfe im Mischpult bleiben für schnelle Griffe während des Spielens; das Fenster ist zum genauen Einstellen gedacht (der Ton läuft dabei weiter). Nur Live-Update nötig, keine neue APK.
+
+## 1.67 · 2026-12-01 · DJ-Pult: Gain, Loop und Cue
+- Neu: **Gain-Knopf** je Deck (±12 dB), links neben der Platte: gleicht aus, wenn ein Titel leiser aufgenommen ist als der andere. Doppeltipp = 0 dB.
+- Neu: **Loop-Taste** je Deck: wiederholt die nächsten Schläge ab dem Punkt, an dem du sie einschaltest. Darunter wählst du die **Länge in Schlägen** – bei jedem Tipp **2 → 4 → 6 → 8 → 16**; auch im laufenden Loop. Die Länge kommt aus der geschätzten BPM; ohne erkannten Takt bleibt der Loop aus. Spulst du weit aus der Schleife heraus, schaltet sie sich ab.
+- Neu: **Cue-Taste** je Deck: der erste Tipp setzt einen Cue-Punkt an der aktuellen Stelle, jeder weitere springt dorthin zurück; langes Drücken löscht ihn. Bei einem neuen Titel sind Loop und Cue zurückgesetzt.
+- Hinweis: Der Loop springt per Zeitmarke zurück und ist daher **nicht sample-genau** (kleine Hörbarkeit beim Sprung möglich); bei einer falsch erkannten BPM (Hälfte/Doppeltes) passt die Länge nicht zum Takt. Gain wirkt wie Klang und Kanal-Schieber nur in der Pult-Ansicht. Nur Live-Update nötig, keine neue APK.
+
+## 1.66 · 2026-12-01 · DJ-Pult: Klang-Knöpfe je Deck (Höhen, Mitte, Bass)
+- Neu: **Klang-Knöpfe** im Mischpult, drei je Deck (oben **Höhen**, in der Mitte **Mitte**, unten **Bass**): nach links absenken (ganz links = Bass/Mitte/Höhen fast weg, −26 dB), nach rechts anheben (bis +9 dB). Ein Doppeltipp stellt den Knopf zurück auf Mitte, kleine Ausschläge rasten in der Mitte ein. Der Knopf dreht sich mit; die Anzeige leuchtet orange (Deck A) oder blau (Deck B), solange er verstellt ist.
+- Neu: Jedes Deck hat dafür **eigene Filter** in der Klang-Kette (vor deinem Equalizer und dem Limiter). So kannst du zum Beispiel beim Überblenden den Bass des einen Decks wegnehmen, während der andere kommt.
+- Hinweis: Wie die Kanal-Schieber wirken die Klang-Knöpfe nur in der Pult-Ansicht (Querformat, Labor „DJ-Pult-Optik“ an); im Hochformat läuft das Deck flach, die Einstellung bleibt gemerkt. Die Zusatz-Tasten links neben der Platte aus der Glanz-Vorlage fehlen noch. Nur Live-Update nötig, keine neue APK.
+
+## 1.65 · 2026-12-01 · DJ-Pult: vier Looks nach deinen Vorlagen
+- Neu: **Look-Auswahl** in der Pult-Ansicht: oben neben „Automix“ wechselt der Knopf **„Look“** zwischen vier Oberflächen nach deinen Vorlagen – **Metall** (wie bisher), **Stahl** (dunkel gebürstet, Glas-Karten, bernsteinfarbene Leuchtbalken, geriffelte Griffe), **Vintage** (bemaltes, zerkratztes Blech in Orange und Blau, helles Mischpult, cremefarbene Griffe) und **Glanz** (leuchtende Plattenränder, Aluminium-Mischpult mit Schriftzug-Leiste). Die Wahl bleibt erhalten; die Bedienung ist bei allen gleich.
+- Neu: **Positions-Ring um die Platte**: Der Ring zeigt jetzt tatsächlich, wo im Titel du bist (er war seit 1.63 wegen eines Darstellungsfehlers unsichtbar).
+- Neu: Der **waagerechte Tempo-Schieber** ist in der Pult-Ansicht wieder da (wie in den Vorlagen), im Gleichlauf mit dem senkrechten.
+- Hinweis: Nicht dabei sind die Klang-Knöpfe (Höhen/Mitte/Bass) und die Zusatz-Tasten links neben der Platte aus der Glanz-Vorlage – das ist der nächste Schritt. Das sind Nachbauten per Farben und Texturen, keine Fotos; Vorlagen sind Anhaltspunkte, kein Pixel-Abbild. Der Knopf erscheint nur in der Pult-Ansicht (Querformat, Labor „DJ-Pult-Optik“ an). Nur Live-Update nötig, keine neue APK.
+
+## 1.64 · 2026-12-01 · DJ-Pult-Optik nach Vorlage: senkrechte Regler und Kanal-Lautstärke
+- Neu: **Pult-Optik nach deiner Vorlage** (Labor „DJ-Pult-Optik“): gebürstetes Metall als Hintergrund, Schallplatten mit Rillen und Glanz, Chrom-Griffe an allen Reglern, Deck A orange, Deck B eisblau, über dem Überblendregler der Schriftzug „Sunshine@R“.
+- Neu: **Senkrechter Tempo-Schieber** neben jeder Platte (±8 %, oben schneller, unten langsamer, Tonhöhe bleibt) – er bleibt mit dem bisherigen Tempo-Wert im Gleichlauf, Sync und der Wert-Knopf wirken wie bisher.
+- Neu: **Kanal-Schieber** im Mischpult: Lautstärke je Deck, zusätzlich zum Überblendregler. Sie wirken nur in der Pult-Ansicht (Querformat, Labor an); im Hochformat oder bei ausgeschalteter Idee ist alles wie bisher.
+- Neu: **Pegelanzeigen mit Spitzenmarke**: eine feine Linie hält den letzten Höchstwert kurz und sinkt dann langsam.
+- Hinweis: Klang-Regler je Deck (Höhen/Mitte/Bass) sind noch nicht dabei. Nur Live-Update nötig, keine neue APK.
+
+## 1.63 · 2026-12-01 · DJ-Pult-Optik (Labor-Idee) und Pegelanzeigen
+- Neu: Labor-Idee **„DJ-Pult-Optik (Querformat)“** – standardmäßig aus; dann bleibt der DJ-Bildschirm genau wie bisher. Eingeschaltet sieht er im Querformat aus wie ein Pult: links und rechts je eine **runde Platte** (dreht sich, solange das Deck spielt, schneller oder langsamer mit dem Tempo-Schieber; der Ring zeigt die Position im Titel, in der Mitte stehen Zeit und BPM), in der Mitte das **Mischpult** mit dem Überblendregler. Im Hochformat bleibt alles wie bisher.
+- Neu: **Platte bedienen**: antippen = Start/Pause, seitlich ziehen = Nudge (je weiter gezogen, desto stärker kurz schneller oder langsamer; loslassen = wieder normal).
+- Neu: **Pegelanzeigen** je Deck im Mischpult (zwei Leuchtbalken). Sie zeigen den Pegel hinter dem Überblendregler – wandert der Regler zu B, sinkt A.
+- Hinweis: Regler für Klang je Deck (Höhen/Mitte/Bass) und Lautstärke je Deck sind noch nicht dabei. Nur Live-Update nötig, keine neue APK.
+
+## 1.62 · 2026-12-01 · DJ-light: Nudge, Marker, Automix
+- Neu: **Nudge** je Deck: die Tasten „«“ und „»“ neben dem Tempo-Schieber – halten, und das Deck läuft kurz etwas langsamer oder schneller (4 %), loslassen, und es läuft wieder im eingestellten Tempo. So legst du einen Titel auf den Schlag des anderen, wenn Sync nur das Tempo angleicht.
+- Neu: **Marker als Sprungpunkte**: Unter jedem Deck setzt „Marker“ eine Flagge an der aktuellen Stelle (nochmal an derselben Stelle = entfernen), die Pfeile links und rechts springen zur vorigen und nächsten Marke (vor der ersten zum Anfang). Die Flaggen erscheinen gelb in der Wellenform und sind **dieselben wie im Player** (gleicher Speicher, bis 16 je Titel) – was du dort gesetzt hast, findest du im DJ-Bildschirm wieder und umgekehrt.
+- Neu: **Automix** (Schalter oben neben dem Schließen-Kreuz, standardmäßig aus): Läuft ein Deck auf sein Ende zu, lädt die App bei Bedarf den nächsten Titel aus der Player-Liste auf das andere Deck, gleicht – wenn möglich – das Tempo an und blendet 8 Sekunden vor dem Ende gleichleistig über. Danach wird das fertige Deck angehalten und bekommt den übernächsten Titel. Fasst du den Überblendregler an, bricht Automix den Übergang ab; steht der Regler beim anderen Deck, mischst du selbst. Der Takt-Anfang wird nicht angeglichen. Automix wirkt nur, solange der DJ-Bildschirm offen ist.
+- Außerdem: Auf kleinen Bildschirmen scrollen die Decks, statt dass etwas abgeschnitten wird; im Querformat ist alles enger gesetzt, damit die Zeilen passen. Nur Live-Update nötig, keine neue APK.
+
+## 1.61 · 2026-12-01 · DJ-light: Tempo-Schieber, BPM und Sync
+- Neu: **Tempo-Schieber** je Deck (**±8 %**, die Tonhöhe bleibt gleich). Nahe der Mitte rastet er auf ±0 ein, der Wert-Knopf daneben (zum Beispiel „+2,5 %“) setzt ihn mit einem Tipp zurück. Der Schieber bleibt beim Laden eines neuen Titels stehen und gilt für ihn weiter.
+- Neu: **BPM-Anzeige** auf jedem Deck: Beim Laden schätzt die App das Tempo aus einem Ausschnitt des Titels (rund 45 Sekunden aus der Mitte, bei sehr großen Dateien nur dieser Ausschnitt). Die Anzeige rechnet den Tempo-Schieber mit ein. Bei Titeln ohne klaren Takt (Dauerton, Ambient) steht „–“. Die Erkennung ist eine Schätzung; bei manchen Titeln liegt sie um die Hälfte oder das Doppelte daneben – Sync berücksichtigt das.
+- Neu: **Sync** gleicht das Tempo dieses Decks an das andere an (nur das Tempo, der Takt-Anfang wird nicht verschoben – das Einsetzen auf den Schlag machst du weiter mit Ohr und Cue). Ist der Unterschied größer als ±8 %, sagt die App das, statt etwas Falsches einzustellen.
+- Hinweis: Alles gilt nur im DJ-Bildschirm (Labor „DJ-light“). Nur Live-Update nötig, keine neue APK.
+
+## 1.60 · 2026-12-01 · DJ-light: große Dateien, Feinschliff, Ränder
+- Neu: **Spur auch für sehr große Dateien** im DJ-Bildschirm (zum Beispiel DJ-Sets von über einer Stunde). Statt die ganze Datei zu dekodieren, liest die App 360 kleine Stichproben quer durch die Datei und baut daraus die Wellenform – sie füllt sich beim Laden von links nach rechts. WAV wird direkt gelesen, MP3 und OGG stückweise dekodiert; bei Formaten, die sich so nicht lesen lassen (zum Beispiel M4A), bleibt es bei ruhigen Balken. Die Wellenform-Leiste im Player bleibt unverändert.
+- Neu: **DJ-Bildschirm schöner**: Deck A in Orange, Deck B in Eisblau mit leuchtendem Rand und kleiner Pegelanzeige, wenn es läuft; größere Spur mit abgerundeten Balken, Mittellinie und Abspielmarke; große Zeitanzeige; runde Play-Knöpfe; Überblendregler mit Farbverlauf von A nach B, Mittenmarke, griffigem Schieber und Anzeige, wie laut A und B gerade sind. Lange Titel dürfen zwei Zeilen belegen.
+- Behoben: **Streifen rechts** im DJ-Bildschirm. Der Sicherheitsrand rechts wurde doppelt eingerechnet, deshalb endete der Bildschirm auf dem Pixel etwa 60 Pixel vor dem Rand. Er folgt jetzt denselben Rändern wie der Player; dasselbe gilt für das Sunny-Vollbild. Nur Live-Update nötig, keine neue APK.
+
+## 1.59 · 2026-11-30 · Labor: DJ-light, Stufe 1 (zwei Decks)
+- Neu: **Labor-Idee „DJ-light: zwei Decks“** (Optionen → Labor). Im Player erscheint neben „Anzeige“ der Knopf **„DJ“** und öffnet einen Vollbild-Bildschirm mit **Deck A** und **Deck B**: je einen Titel aus deiner Player-Liste laden („Titel wählen“), starten, pausieren, **zum Anfang springen** und in der **Wellenform** spulen. Hochkant liegen die Decks untereinander, quer nebeneinander.
+- Neu: **Überblendregler** unten – von A nach B ziehen, die Lautstärke wechselt gleichleistig (in der Mitte beide mit −3 dB, ohne Loch und ohne Sprung). Beide Decks laufen über deinen Klang (Equalizer, Schutz-Limiter).
+- Wichtig: Player und Decks spielen nie gleichzeitig – startet eines, macht das andere Platz. **Schließen** (X, Zurück-Taste) pausiert beide Decks, die geladenen Titel bleiben. Tempo, BPM und Sync folgen in den nächsten Stufen. Aus = genau wie bisher. Nur Live-Update nötig, keine neue APK.
+
+## 1.58 · 2026-11-30 · Labor: Playlists speichern und teilen
+- Neu: **Labor-Idee „Playlists speichern & teilen“** (Optionen → Labor). Im Listenkopf des Players erscheint **„Playlists“**: die aktuelle Titelfolge unter einem Namen speichern (bis 20 Playlists, je bis 300 Titel), per Tipp wieder laden oder löschen. Beim Laden werden die Titel in deiner Liste gesucht und in die gespeicherte Reihenfolge gebracht; fehlende Titel werden gemeldet („3 von 12 gefunden“).
+- Neu: **Teilen per Code** – „Aktuelle Liste teilen“ (oder das Pfeil-Symbol an einer Playlist) öffnet das Teilen-Blatt, sonst die Zwischenablage. Der Code ist komprimiert und kurz genug für eine Nachricht (200 Titel passen locker). Wer ihn erhält, fügt ihn bei „Code übernehmen“ ein. Gespeichert und geteilt werden **nur Dateinamen** – die Musik selbst muss beim Empfänger vorhanden sein.
+- Wahlweise **„Übrige Titel der Liste dahinter behalten“** (sonst bleiben nur die Titel der Playlist in der Liste). Läuft gerade ein Titel, der nicht in der Playlist ist, startet der erste Titel der Playlist. Aus = genau wie bisher. Nur Live-Update nötig, keine neue APK.
+
+## 1.57 · 2026-11-30 · Labor: Klangprofile speichern und teilen
+- Neu: **Labor-Idee „Klangprofile speichern & teilen“** (Optionen → Labor). Beim Klang „Eigen“ erscheint unter den Reglern der Knopf **„Profile & Teilen“**: Die aktuelle Einstellung (fünf Pegel, mit „Freier Equalizer“ auch die Frequenzen) unter einem Namen speichern, per Tipp wieder aufrufen oder löschen – bis zu 20 Profile.
+- Neu: **Teilen per Code** – „Aktuelle Einstellung teilen“ öffnet das Teilen-Blatt des Handys (sonst landet der Text in der Zwischenablage). Der kurze Code (beginnt mit SDK1.) steckt mitten in einer Nachricht; wer ihn erhält, fügt ihn bei „Code übernehmen“ ein, und das Profil wird übernommen und gespeichert. Ungültige Codes ändern nichts.
+- Aus = genau wie bisher (kein Knopf); gespeicherte Profile bleiben liegen. Nur Live-Update nötig, keine neue APK.
+
+## 1.56 · 2026-11-30 · Labor: Freier Equalizer
+- Neu: **Labor-Idee „Freier Equalizer“** (Optionen → Labor). Beim Klang **„Eigen“** bekommt jedes der fünf Bänder unter seinem Regler einen **Frequenz-Schieber**: zum Beispiel den Bass von 250 auf 120 Hz oder die Höhen von 4 auf 6 kHz legen. Die Zahl darunter zeigt die Frequenz (Hz / kHz).
+- Die Bänder bleiben geordnet (jedes mindestens eine Quinte über dem vorigen) und bewegen sich nur in ihrem Bereich, damit nichts durcheinandergerät. „Zurücksetzen“ stellt Pegel **und** Frequenzen zurück; die Kurve in der Anzeige folgt den Punkten.
+- Die festen Voreinstellungen (Techno, Klassik …) bleiben unverändert. Aus = feste Frequenzen wie bisher; deine eigenen Frequenzen bleiben für später gespeichert. Nur Live-Update nötig, keine neue APK.
+
+## 1.55 · 2026-11-30 · Labor: Wellenform-Leiste und Marker
+- Neu: **Labor-Idee „Wellenform-Leiste & Marker“** (Optionen → Labor). Die Positionsleiste im Player zeigt die **Wellenform des Titels**: laute Stellen hoch, leise flach, der gespielte Teil in der Akzentfarbe, dazu eine weiße Abspielposition. Ziehen und Tippen springt wie gewohnt.
+- Neu: **Marker** – der Flaggen-Knopf rechts neben der Dauer setzt an der aktuellen Stelle eine Flagge (bis 16 je Titel). Tippen auf die Flagge springt dorthin, langes Drücken löscht sie; nochmal „Flagge“ nahe an einem Marker entfernt ihn. Die Marker werden je Titel gemerkt.
+- Technik: Die Wellenform wird nur für Dateien bis 48 MB und 25 Minuten berechnet (sonst ruhige Balken, Marker gehen trotzdem). Aus = genau die einfache Leiste wie bisher. Nur Live-Update nötig, keine neue APK.
+
+## 1.54 · 2026-11-30 · Labor: Titel überblenden
+- Neu: **Labor-Idee „Titel überblenden“** (Optionen → Labor). Läuft die Musik von selbst weiter, startet der nächste Titel schon in den letzten Sekunden und wird weich eingeblendet, während der alte ausklingt (gleichleistig, bis zu 6 Sekunden). Aus = genau wie bisher.
+- Gilt nur beim automatischen Weiterspielen: „Weiter“ und „Zurück“ von Hand, „Einen Titel wiederholen“ und der Schlaf-Timer „nach diesem Titel“ bleiben unverändert. Greifst du mitten im Überblenden ein (Pause, anderer Titel), wird der alte Titel sofort sauber beendet.
+- Technik: Der Player nutzt dafür kurz ein zweites Audio-Element im selben Klang-Graph; das Überblenden läuft im Audio-Takt und damit auch bei gesperrtem Bildschirm. Ohne die Klang-Funktion (Web Audio) bleibt alles beim Alten. Nur Live-Update nötig, keine neue APK.
+
+## 1.53 · 2026-11-30 · DJ Sunny ohne Ruckeln, im Takt der Musik
+- Besser: **DJ Sunny ruckelt beim Wechsel der Clips nicht mehr** – der nächste Clip wird vorher bereitgestellt und weich eingeblendet, der alte erst später unsichtbar zurückgesetzt. Der Helligkeits-Puls ist weg (er kostete am Handy zu viel), geblieben ist das leichte Pulsieren in der Größe.
+- Neu: **Sunny folgt dem Tempo** – die App erkennt die Schläge (BPM) im Bass des laufenden Titels. Schnellere Lieder lassen das Video schneller laufen, langsamere langsamer (etwa 0,8- bis 1,3-fach, Grundtempo wie bei 120 BPM). Nach einem Titelwechsel dauert es einige Sekunden, bis das Tempo passt.
+- Besser: Die Testliste in der Vorschau ist von 30 Punkten auf 9 Gruppen gekürzt, die Entwicklerbeschreibung (README) zeigt die aktuelle Dockbar-Reihenfolge.
+
+## 1.52 · 2026-11-30 · DJ Sunny: kleines Cover, größeres Video, Vollbild
+- Neu: Läuft **DJ Sunny**, rückt das **Cover klein nach oben rechts** – im Player und auf der Startseite, hoch und quer. Das Video hat jetzt im Player-Kopf das volle **16:9-Format**; im **Querformat** wird der Kopf höher.
+- Neu: **Vollbild** – der Knopf unten rechts am Video öffnet Sunny groß, mit **Titel, Künstler, Cover, Fortschritt und Bedienung** (Zurück, Pause, Weiter). Im Querformat füllt das Video den ganzen Bildschirm, die Bedienung liegt darüber; ein Tipp auf das Bild blendet sie aus und wieder ein. Schließen mit dem **X** oder der Android-Zurück-Taste.
+- Besser: Steht die Musik, zeigt der Kopf ein Standbild von Sunny statt einer leeren Fläche.
+- Besser: Das Handbuch beschreibt Vollbild und Cover.
+
+## 1.51 · 2026-11-30 · Labor: DJ Sunny statt Equalizer
+- Neu im **Labor (Beta)**: **„DJ Sunny statt Equalizer“** – wo sonst der Equalizer läuft (Player-Kopf und Startseite), tanzt DJ Sunny als **stumme Video-Schleife**. Zwei Clips (10 und 20 Sekunden) wechseln sich mit weicher Überblendung ab, und sie **pulsieren leicht mit dem Bass**.
+- Die Videos laufen **nur, solange Musik spielt**, und halten bei Pause oder im Hintergrund an. Fehlen sie, zeigt die App wieder den Equalizer.
+- Wichtig: Die Videos stecken in der App – dafür braucht es **diese neue App-Version (APK)**, ein Live-Update reicht nicht.
+- Besser: Das Handbuch beschreibt die neue Labor-Idee.
+
+## 1.50 · 2026-11-30 · Eigen-Regler zum Einklappen
+- Neu: Im Player lassen sich die **fünf Eigen-Regler einklappen** – der Knopf **„Regler ▴/▾“** oben in der Klang-Karte. Eingeklappt bleibt die Karte klein, die eingestellten Werte bleiben erhalten, und die App merkt sich, ob die Regler offen oder zu sind.
+- Besser: Das Handbuch beschreibt den neuen Knopf „Regler“.
+- Neu: **Beta-Kanal** – diese Version läuft auch als eigene App „DAW Beta“ neben der normalen App.
+
 ## 1.49 · 2026-11-21 · Dockbar: Zentrale links, Playleiste in der Mitte
 - Neu: **Neue Reihenfolge der Dockbar** – in DAW, Player und auf der Startseite. **Links** die **Zentrale** (Startseite, DAW, Player, Feedback, Optionen, Anleitung), **in der Mitte** die **Playleiste**, **rechts** die Zusatzleiste: in der DAW die **Bereiche** (Spuren, Editor, Drums, Vocal, Mixer), im Player die **Klang-Voreinstellungen** (Techno, Klassik …).
 - Neu: Die Dockbar **startet immer auf der Playleiste** – auch wenn du den Player neu öffnest.
