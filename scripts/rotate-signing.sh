@@ -68,7 +68,12 @@ case "$MODE" in
     if [ -z "${KS2_B64:-}" ]; then echo "Kein neuer Schlüssel hinterlegt (ANDROID_KEYSTORE2_B64) – die Signatur bleibt wie bisher."; exit 0; fi
     [ -n "${KS2_PASS:-}" ] && [ -n "${KS2_ALIAS:-}" ] || { echo "::error::ANDROID_KEYSTORE2_PASS oder ANDROID_KEY2_ALIAS fehlt"; exit 1; }
     [ -f signing/sunshine.p12 ] || { echo "::error::signing/sunshine.p12 (alter Schlüssel) fehlt"; exit 1; }
-    echo "$KS2_B64" | base64 -d > "$W/neu.p12"
+    # Beim Kopieren am Handy rutschen leicht Leerzeichen/Zeilenumbrüche mit hinein: im Base64-Wert überall entfernen, bei Passwort und Alias nur am Rand.
+    trim() { printf '%s' "$1" | tr -d '\r\n' | sed 's/^[[:space:]]*//; s/[[:space:]]*$//'; }
+    KS2_PASS=$(trim "$KS2_PASS"); KS2_ALIAS=$(trim "$KS2_ALIAS"); B=$(printf '%s' "$KS2_B64" | tr -d '[:space:]')
+    if ! printf '%s' "$B" | base64 -d > "$W/neu.p12" 2>/dev/null; then
+      echo "::error::ANDROID_KEYSTORE2_B64 ist kein gültiger Base64-Text (${#B} Zeichen, davon $(printf '%s' "$B" | tr -d 'A-Za-z0-9+/=' | wc -m) unzulässig) – bitte den Wert neu kopieren und das Secret überschreiben."; exit 1
+    fi
     if [ -n "${KS2_FP:-}" ]; then
       WANT=$(echo "$KS2_FP" | tr -d ': ' | tr 'A-F' 'a-f'); HAVE=$(fp "$W/neu.p12" "$KS2_PASS" "$KS2_ALIAS" || true)
       [ -n "$HAVE" ] || { echo "::error::Neuer Schlüssel nicht lesbar – Datei, Passwort oder Alias in den Secrets stimmt nicht"; exit 1; }
