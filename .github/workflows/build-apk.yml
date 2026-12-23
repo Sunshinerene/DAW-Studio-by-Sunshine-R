@@ -95,10 +95,25 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Signatur-Rotation – Selbsttest (Wegwerf-Schlüssel, ändert nichts am Build)
+        continue-on-error: true
+        run: bash scripts/rotate-signing.sh selftest android/app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Signatur-Rotation – neuer Schlüssel mit Herkunftsnachweis (nur wenn ANDROID_KEYSTORE2_B64 gesetzt ist)
+        env:
+          KS2_B64: ${{ secrets.ANDROID_KEYSTORE2_B64 }}
+          KS2_PASS: ${{ secrets.ANDROID_KEYSTORE2_PASS }}
+          KS2_ALIAS: ${{ secrets.ANDROID_KEY2_ALIAS }}
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASS }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          # Fingerabdruck des neuen Zertifikats (öffentlich, nicht geheim): weicht er ab, bricht der Build ab
+          KS2_FP: "A2:01:71:55:55:D0:A2:08:D6:10:9E:47:1E:6A:01:97:42:90:D0:EB:2D:C3:C2:22:0F:76:BC:CA:2D:CC:CA:59"
+        run: bash scripts/rotate-signing.sh real android/app/build/outputs/apk/debug/app-debug.apk
+
       - name: Signatur anzeigen (muss bei jedem Build gleich sein)
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | sort -V | tail -1)
-          if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | head -4 || true; else echo "apksigner nicht gefunden – übersprungen."; fi
+          if [ -n "$APKSIGNER" ]; then "$APKSIGNER" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | head -6 || true; else echo "apksigner nicht gefunden – übersprungen."; fi
 
       - name: APK benennen
         run: |

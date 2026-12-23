@@ -34,7 +34,7 @@ echten GitHub-Actions-Lauf sind sie nicht gelaufen.
 | `android/` | `patch-android.cjs` und `sw.js` als Referenzkopie. **Maßgeblich ist die Kopie im Android-Repo (`scripts/patch-android.cjs`)**; bei Änderung beides angleichen |
 | `patches/` | Bau-Skripte (siehe unten) |
 
-Außerhalb von `src/`: `assets/` (Logo, Icon, Intro, `vendor/jszip`), `tests/` (69 Testdateien + `fixtures/`), `tools/` (Prüfskripte, Spessa-Bau-Kit),
+Außerhalb von `src/`: `assets/` (Logo, Icon, Intro, `vendor/jszip`), `tests/` (70 Testdateien + `fixtures/`), `tools/` (Prüfskripte, Spessa-Bau-Kit),
 `CHANGELOG.md` (oberster Abschnitt = „Was ist neu“ in der App, die Version der App wird daraus gelesen), `VORSCHAU.md`, `feedback_to.txt`.
 
 ## Gemeinsame Bausteine (`src/kern/bausteine.js`, lädt vor allen anderen Modulen)
@@ -96,6 +96,7 @@ Schlüssel im Browser-Speicher (alle mit Präfix `sunshine.`): `ui`, `theme`, `t
 ## Noch nicht erledigt (bewusst)
 
 - Doppelte CSS-Regeln gibt es nicht (Selektor + Inhalt identisch: 0); 53 Selektoren kommen mehrfach vor, meist bewusst (Grundstil + Design-Variante). Zusammenlegen brächte kaum Platz und Reihenfolge-Risiko.
+- Signatur (seit Build 46): Die APK trägt den **neuen** Schlüssel mit Herkunftsnachweis zum alten (`scripts/rotate-signing.sh`, gilt ab Android 9). Er liegt nur in den GitHub-Secrets `ANDROID_KEYSTORE2_B64`, `ANDROID_KEYSTORE2_PASS`, `ANDROID_KEY2_ALIAS`; sein Fingerabdruck steht im Workflow, bei Abweichung bricht der Build ab. Der alte `signing/sunshine.p12` war öffentlich und gilt als ausgemustert, wird aber für den Herkunftsnachweis noch gebraucht.
 - Nicht im Paket: der Signier-Schlüssel (`sunshine.p12`), ältere Zwischenstände (`index_before_*.html`), Screenshots und Versuchsordner. Sie werden für den Bau nicht gebraucht.
 
 ### Rundung (ab 1.37)
