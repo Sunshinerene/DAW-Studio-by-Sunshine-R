@@ -2,6 +2,34 @@
 <!-- Pflege: Ganz oben einen neuen Abschnitt „## Version · Datum · Titel“ anlegen, darunter die Neuerungen als Stichpunkte.
      Der oberste Abschnitt wird (1) in die App eingebaut („Was ist neu“) und (2) bei GitHub als Release-Text veröffentlicht. -->
 
+## 1.81 · 2026-12-23 · Jam ist jetzt in der Haupt-App
+- Neu in der Haupt-App: **Jam** – spiele deinen Song als Pads. Einschalten unter **Optionen → Labor (Beta) → „Jam“**, danach im Menü (☰) auf „🎹 Jam“ tippen, am besten im Querformat.
+- So geht es: Jede Audio-Spur wird zu einer Reihe mit vier Pads aus **ganzen Takten**. Antippen startet eine Schleife, weitere Pads steigen auf der nächsten Eins ein und bleiben im Takt.
+- Dazu gehören **Lautstärke und Stumm je Spur** (Spurname ziehen oder antippen), **eigene Pads** (lange drücken und die Stelle im Song wählen), die Ansicht „Fläche“ für Tonhöhen und der **Rückblick**, der das Gespielte nachträglich als neue Spur in die DAW legt.
+- Hinweis: Nur Live-Update nötig, keine neue APK.
+
+## 1.80 · 2026-12-23 · Jam: Lautstärke je Spur und eigene Pads
+- Neu: **Lautstärke und Stumm direkt an der Spur.** Der Spurname links ist jetzt ein Regler: hoch oder runter ziehen ändert die Lautstärke (bis 150 %, bei 100 % rastet er ein), antippen schaltet stumm und wieder an.
+- Neu: **Eigene Pads.** Drück lange auf einen Pad (oder Einstellungen → „Pad bearbeiten“) und wähle auf der Übersicht selbst, welche Stelle des Songs darauf liegt. Feinschritte in Takten und Schlägen, Länge von ½ bis 8 Takten, Vorhören im Takt zu laufenden Schleifen.
+- Neu: **„Für alle Spuren“** legt einen Pad überall auf dieselbe Stelle im Song, zum Beispiel den Refrain. „Automatisch“ holt den Vorschlag der App zurück.
+- Besser: Lautstärken und eigene Pads bleiben je Spur gemerkt. Dein Projekt wird dabei nicht verändert.
+- Besser: Der **Rückblick** trifft die Eins jetzt auf die Probe genau, auch wenn das Handy gerade ausgelastet ist.
+- Hinweis: Nur Live-Update nötig, keine neue APK. Jam gibt es weiterhin nur in der Test-App „DAW Beta“.
+
+## 1.79 · 2026-12-23 · Jam: Schleifen laufen ohne Pause durch
+- Fix: **Kleine Pause beim Neustart einer Schleife.** Am Ende einer Schleife klingt jetzt das Original kurz weiter und blendet weich in den Anfang über. Vor allem Pads vom Songanfang hatten dort ein Loch, weil die Aufnahme mit ein paar Millisekunden Stille beginnt.
+- Fix: **Rückblick ohne Stille.** Der Ausschnitt enthält nur noch ganze Takte, in denen wirklich Schleifen liefen – nichts mehr von vor dem ersten Pad oder nach „■ Stopp“. Längen, für die nicht genug gespielt wurde, sind gesperrt.
+- Fix: „Treffer“ in der Betriebsart „Dauer“ und Schleifen auf der „Fläche“ laufen ebenfalls lückenlos.
+- Hinweis: Nur Live-Update nötig, keine neue APK. Jam gibt es weiterhin nur in der Test-App „DAW Beta“.
+
+## 1.78 · 2026-12-23 · Jam überarbeitet: ganze Takte, die zusammenpassen
+- Neu: **Jeder Pad ist jetzt ein Ausschnitt aus ganzen Takten** (1, 2 oder 4, Standard 2) statt unterschiedlich langer Stücke. Die vier Ausschnitte verteilen sich über den Song, beginnen an Phrasen-Anfängen und lassen stille Stellen aus. Zum Trommeln gibt es die kurzen „Treffer“ weiter (Einstellungen → Pad-Inhalt).
+- Neu: **Alles bleibt im Takt.** Die App misst Tempo und Eins aus deinen Spuren, denn das Projekt-Tempo ist gerundet und läuft über einen ganzen Song weg. In „Dauer“ startet der erste Pad sofort, jeder weitere steigt auf der nächsten Eins an der richtigen Stelle ein. Liegt die Eins daneben, hilft „Eins verschieben“.
+- Neu: **Pads zeigen, was drin ist und was läuft:** Wellenform, Stelle im Song und Fortschritt. Gestrichelt heißt: wartet auf die Eins.
+- Besser: **Aufgeräumte Kopfzeile** – Betriebsart (Einmal · Halten · Dauer), Stopp, Rückblick. Alles andere liegt im Fenster „Einstellungen“ (Regler oben rechts). Deine Wahl bleibt gemerkt.
+- Besser: Der **Rückblick** beginnt nach Schleifen genau auf der Eins. „■ Stopp“ beendet alles sofort.
+- Hinweis: Jam gibt es weiterhin nur in der Test-App „DAW Beta“. Nur Live-Update nötig, keine neue APK.
+
 ## 1.77 · 2026-12-23 · Dateien werden in der Android-App wirklich gespeichert
 - Fix: **Exporte und Sicherungen landen jetzt als Datei auf dem Handy.** In der Android-App fehlte bisher der Teil, der Dateien schreibt: „Alles sichern“ und der Export (WAV, MP3, Opus, MIDI, Stems) konnten „gespeichert“ melden, obwohl keine Datei entstand. Ab jetzt liegt alles unter **Download/SunshineDAW**, und die Meldung nennt den Ort. Klappt das Speichern nicht (z. B. Speicher voll), sagt die App das. **Dafür ist einmal die neue APK nötig.**
 - Fix: **Wöchentliche Sicherung** – sie konnte in der Android-App nie laufen. Jetzt schreibt sie still nach **Download/SunshineDAW/Sicherung** (die letzten 4 bleiben). Weil frühere Sicherungen nur scheinbar existieren, wird nach dem Update beim ersten Start gleich eine angelegt, sofern gerade keine Musik läuft.
