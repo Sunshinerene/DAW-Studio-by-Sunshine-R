@@ -15,26 +15,15 @@
         cursorBar += sec.bars;
         const pct = ((sec.bars + (idx === dawState.sections.length - 1 ? extraBars : 0)) / totalBars) * 100;
 
-        const cell = document.createElement('div');
-        cell.style.width = `${pct}%`;
-        cell.className = 'px-2.5 py-1.5 flex items-center justify-between gap-1 cursor-pointer hover:bg-daw-elevated/70 transition min-w-[95px]';
-        cell.innerHTML = `
-          <div class="flex items-center gap-1.5 truncate">
-            <span class="w-2 h-2 rounded-full shrink-0" style="background:${sec.color}"></span>
-            <span class="text-[11px] font-bold text-white truncate">${sec.name}</span>
-          </div>
-          <button data-secidx="${idx}" title="Taktlänge umschalten (4T / 8T)" class="sec-bars-btn px-1.5 py-0.5 rounded bg-daw-bg border border-daw-border font-mono text-[10px] text-slate-300 hover:border-cyan-400">
-            ${sec.bars}T
-          </button>
-        `;
+        /* Breite genau wie in den Spuren darunter, damit beides übereinander liegt; schmale Felder zeigen ein Kürzel */
+        const cell = document.createElement('div'), px = pct / 100 * (bar.clientWidth || 360), bars = sec.bars + (idx === dawState.sections.length - 1 ? extraBars : 0);
+        cell.style.width = `${pct}%`; cell.style.setProperty('--c', sec.color);
+        cell.className = 'sa-cell' + (px < 62 ? ' sa-s' : px < 104 ? ' sa-m' : '');
+        cell.title = `${sec.name} · ${bars} Takte`; cell.setAttribute('role', 'button');
+        cell.innerHTML = `<span class="sa-n">${escapeText(px < 62 && window.SunParts ? SunParts.abbr(sec.name) : sec.name)}</span><button type="button" data-secidx="${idx}" title="Songaufbau bearbeiten" class="sec-bars-btn">${bars}T</button>`;
 
         cell.addEventListener('click', (e) => {
-          if (e.target.closest('.sec-bars-btn')) {
-            dawState.sections[idx].bars = dawState.sections[idx].bars === 4 ? 8 : 4;
-            renderArrangementHeaderBar();
-            renderMultiTrackLanes();
-            return;
-          }
+          if (e.target.closest('.sec-bars-btn')) { if (window.SunParts) SunParts.open(idx); return; }
           const jumpSec = startBar * 4 * (60 / dawState.bpm);
           audioEngine.seek(jumpSec);
           toast(`Sprung zu „${sec.name}“ (Takt ${startBar + 1})`, 'info');
@@ -108,7 +97,7 @@
         updateAudioToMidiDropdown();
         drawPianoRoll();
         drawVelocityLane();
-        document.getElementById('status-subtitle').textContent = `${dawState.tracks.length} Spur(en) aktiv`;
+        document.getElementById('status-subtitle').textContent = spurenText();
         toast(`Spur ${tr.num} „${tr.name}“ erstellt!`, 'success');
       };
 
@@ -118,8 +107,9 @@
     function renderMultiTrackLanes() {
       const container = document.getElementById('multitrack-lanes');
       container.innerHTML = '';
-      const countLabel = dawState.tracks.length === 1 ? '1 Spur' : `${dawState.tracks.length} Spuren`;
+      const countLabel = spurenZahl() === 1 ? '1 Spur' : `${spurenZahl()} Spuren`;
       document.getElementById('track-count-pill').textContent = countLabel;
+      { const st = document.getElementById('status-subtitle'); if (st && /^\d+ Spur\(en\) aktiv$/.test(st.textContent)) st.textContent = spurenText(); }
 
       if (dawState.tracks.length === 0) {
         const emptyBox = document.createElement('div');
@@ -142,6 +132,8 @@
       const totalBars = audioEngine.getTotalArrangementBars();
 
       dawState.tracks.forEach((tr) => {
+        if (tr.pairOff) return;   // andere Hälfte eines Paars (Audio/MIDI) – gerade nicht gewählt
+        const pairHtml = window.SunPairs ? SunPairs.html(tr) : '';
         const row = document.createElement('div');
         row.className = 'grid grid-cols-12 items-stretch hover:bg-daw-surface/30 transition';
 
@@ -151,9 +143,9 @@
         let quickActionHtml = '';
         if (tr.type === 'audio' || tr.type === 'stem') {
           quickActionHtml = `
-            <button data-loadaudio="${tr.id}" title="Audiodatei in diese Spur laden" class="tr-load-btn px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-500/40 text-[9px] font-mono font-bold">📂 Audio</button>
+            <button data-loadaudio="${tr.id}" title="Audiodatei in diese Spur laden" class="tr-load-btn px-1.5 py-0.5 rounded bg-cyan-500/20 hover:bg-cyan-500/35 text-cyan-200 border border-cyan-500/40 text-[9px] font-mono font-bold">${pairHtml ? '📂 Laden' : '📂 Audio'}</button>
             <button data-vc="${tr.id}" title="Vocal-Cleanup &amp; Hall umschalten" class="tr-vc-btn px-1.5 py-0.5 rounded ${tr.vocalCleanup ? 'bg-amber-500/25 text-amber-200 border-amber-500/40' : 'bg-daw-surface text-slate-500 border-daw-border'} border text-[9px] font-mono font-bold">VC</button>
-            <button data-a2m="${tr.id}" title="Melodie aus dieser Spur in Piano Roll extrahieren" class="tr-a2m-btn px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-500/40 text-[9px] font-mono font-bold">→ MIDI</button>
+            ${pairHtml ? '' : `<button data-a2m="${tr.id}" title="Melodie aus dieser Spur in Piano Roll extrahieren" class="tr-a2m-btn px-1.5 py-0.5 rounded bg-purple-500/20 hover:bg-purple-500/35 text-purple-200 border border-purple-500/40 text-[9px] font-mono font-bold">→ MIDI</button>`}
           `;
         } else if (tr.type === 'mic') {
           const isThisRec = dawState.isRecordingMic && dawState.recordingMicTrackId === tr.id;
@@ -169,7 +161,7 @@
           <div class="flex items-center justify-between gap-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
               <span class="px-1.5 py-0.5 rounded font-mono text-[10px] font-extrabold text-slate-950 shrink-0" style="background:${tr.color}">${tr.num}</span>
-              <span class="text-xs font-bold text-white truncate ${tr.mute ? 'line-through opacity-50' : ''}" title="${tr.name}">${tr.name}</span>
+              <span data-rename="${tr.id}" role="button" tabindex="0" class="text-xs font-bold text-white truncate ${tr.mute ? 'line-through opacity-50' : ''}" title="${escapeText(tr.name)} – antippen zum Umbenennen">${escapeText(tr.name)}</span>
               ${((tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic') && dawState.buffers[tr.id]) ? `<span class="text-[9px] font-mono text-sky-300 shrink-0" title="Länge dieser Spur">${formatTimeStr(Math.max(0, dawState.buffers[tr.id].duration - dawState.startOffsetMs / 1000))}</span>` : ''}
             </div>
             <div class="flex items-center gap-1 shrink-0">
@@ -196,6 +188,7 @@
               <span id="tr-pan-${tr.id}" class="font-mono text-[9px] text-slate-400 w-5">${panStr}</span>
             </div>
 
+            ${pairHtml}
             ${quickActionHtml}
           </div>
         `;
@@ -212,19 +205,19 @@
           clipBox.style.width = `${pct}%`;
           clipBox.className = `border-r border-daw-border/60 relative transition ${isClipOn ? 'bg-transparent' : 'bg-black/65'}`;
 
-          const togglePill = document.createElement('button');
-          togglePill.title = `Spur in „${sec.name}“ an/ausschalten`;
-          togglePill.className = `pointer-events-auto absolute top-1 right-1 px-1 py-0.2 rounded text-[8px] font-mono font-bold border transition ${
-            isClipOn ? 'bg-daw-panel/80 text-slate-300 border-daw-border hover:border-cyan-400' : 'bg-rose-950/80 text-rose-300 border-rose-500/40'
-          }`;
-          togglePill.textContent = isClipOn ? 'CLIP' : 'OFF';
-          togglePill.addEventListener('click', (e) => {
-            e.stopPropagation();
-            tr.sectionClips[sec.id] = !isClipOn;
-            renderMultiTrackLanes();
-          });
-
-          clipBox.appendChild(togglePill);
+          /* Schalter je Songteil: nur wo Platz ist (sonst im Fenster „Songaufbau“); aus = abgedunkelt mit „AUS“ */
+          if (pct / 100 * (container.clientWidth || 360) >= 30) {
+            const togglePill = document.createElement('button');
+            togglePill.type = 'button'; togglePill.title = `Spur in „${sec.name}“ an/ausschalten`; togglePill.setAttribute('aria-pressed', String(isClipOn));
+            togglePill.className = 'sa-pill' + (isClipOn ? '' : ' off'); togglePill.textContent = isClipOn ? '' : 'AUS'; togglePill.setAttribute('aria-label', `${tr.name} in ${sec.name}: ${isClipOn ? 'an' : 'aus'}`);
+            togglePill.addEventListener('click', (e) => {
+              e.stopPropagation();
+              if (window.__dawPushUndo) window.__dawPushUndo();
+              tr.sectionClips[sec.id] = !isClipOn; const mate = window.SunPairs && SunPairs.partner(tr); if (mate && mate.sectionClips) mate.sectionClips[sec.id] = !isClipOn;
+              renderMultiTrackLanes();
+            });
+            clipBox.appendChild(togglePill);
+          }
           clipsOverlay.appendChild(clipBox);
         });
 
@@ -244,6 +237,18 @@
         row.appendChild(headerDiv);
         row.appendChild(laneDiv);
         container.appendChild(row);
+      });
+
+      /* Name antippen → umbenennen */
+      container.querySelectorAll('[data-rename]').forEach(el => {
+        const start = () => {
+          const tr = dawState.tracks.find(t => t.id === el.dataset.rename); if (!tr) return;
+          const inp = document.createElement('input'); inp.type = 'text'; inp.value = tr.name; inp.maxLength = 48; inp.className = 'tr-name-in'; inp.setAttribute('aria-label', 'Spurname');
+          let done = false; const end = ok => { if (done) return; done = true; const v = inp.value.trim(); if (ok && v && v !== tr.name) { if (window.__dawPushUndo) window.__dawPushUndo(); SunNames.rename(tr, v); const m = window.SunPairs && SunPairs.partner(tr); if (m) { m.name = tr.name; m.named = true; } renderVerticalMixer(); updateAudioToMidiDropdown(); } renderMultiTrackLanes(); };
+          inp.addEventListener('blur', () => end(true)); inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); end(true); } else if (e.key === 'Escape') { e.preventDefault(); end(false); } });
+          el.replaceWith(inp); inp.focus(); inp.select();
+        };
+        el.addEventListener('click', start); el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); start(); } });
       });
 
       document.querySelectorAll('.tr-collapse-btn').forEach(btn => {
@@ -371,12 +376,98 @@
       updateClockLCD();
     }
 
+    /* ---- Zwischenspeicher der Spurbilder ---- */
+    const laneCache = new WeakMap(), bufIds = new WeakMap(); let bufNo = 0;
+    const bufId = b => { if (!b) return 0; if (!bufIds.has(b)) bufIds.set(b, ++bufNo); return bufIds.get(b) + ':' + b.length; };
+    function laneSig(tr) {
+      if (tr.type === 'midi') { const N = SunMidi.notesOf(tr); let q = 0; for (let i = 0; i < N.length; i++) q = (q * 31 + N[i].pitch * 7 + Math.round(N[i].start * 100) * 13 + Math.round(N[i].dur * 100)) | 0; return N.length + ',' + q + ',' + (tr.midiLen || 0); }
+      if (tr.type === 'kick' || tr.type === 'bass' || tr.type === 'fx') return (tr.type === 'kick' ? dawState.seqKick : tr.type === 'bass' ? dawState.seqBass : dawState.seqFx).join('');
+      return bufId(dawState.buffers[tr.id]) + (Array.isArray(tr.clips) ? JSON.stringify(tr.clips) + tr.clips.map(c => bufId(dawState.buffers[c.src || tr.id])).join() : '') + (dawState.isRecordingMic ? Math.floor(performance.now() / 300) : '');
+    }
+    function drawLaneStatic(ctx, tr, w, h, totalBars, totalSec, trimSec) {
+
+      const barPx = w / totalBars;
+      const gridStride = barPx >= 6 ? 1 : (barPx * 4 >= 6 ? 4 : 16);
+      for (let b = gridStride; b < totalBars; b += gridStride) {
+        const x = (b / totalBars) * w;
+        ctx.strokeStyle = b % 4 === 0 ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.08)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+      }
+
+      ctx.globalAlpha = tr.mute ? 0.25 : 0.9;
+      ctx.fillStyle = tr.color;
+
+      if (Array.isArray(tr.clips) && (tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic')) {
+        ClipModel.drawLane(ctx, tr, w, h, totalSec);
+      } else if (tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic') {
+        const buf = dawState.buffers[tr.id];
+        if (buf && buf.__parked) {
+          const pk = ClipModel.peaks(buf), spb = buf.sampleRate / 256, st0 = trimSec * spb, vb = totalSec * spb, mid = h / 2;
+          for (let x = 0; x < w; x++) { const b0 = Math.floor(st0 + x * vb / w), b1 = Math.max(b0 + 1, Math.floor(st0 + (x + 1) * vb / w)); let m = 0; for (let b = Math.max(0, b0); b < b1 && b < pk.length; b++) if (pk[b] > m) m = pk[b]; const bh = Math.max(1.5, m * h * 0.85); ctx.fillRect(x, mid - bh / 2, 1.5, bh); }
+        } else if (buf) {
+          const data = buf.getChannelData(0);
+          const startSamp = Math.floor(trimSec * buf.sampleRate);
+          const viewSamps = Math.floor(totalSec * buf.sampleRate);
+          const spp = Math.max(1, Math.floor(viewSamps / w));
+          const midY = h / 2;
+
+          for (let x = 0; x < w; x++) {
+            const idx = startSamp + x * spp;
+            if (idx >= data.length) break;
+            let pk = 0;
+            const step = Math.max(1, Math.floor(spp / 6));
+            for (let j = 0; j < spp && idx + j < data.length; j += step) {
+              const v = Math.abs(data[idx + j]);
+              if (v > pk) pk = v;
+            }
+            const bh = Math.max(1.5, pk * h * 0.85);
+            ctx.fillRect(x, midY - bh / 2, 1.5, bh);
+          }
+        } else {
+          ctx.fillStyle = 'rgba(148,163,184,0.45)';
+          ctx.font = '10px JetBrains Mono, monospace';
+          ctx.fillText(tr.type === 'mic' ? 'Bereit für Mikrofon-Aufnahme (● Rec)...' : 'Leere Audio-Spur – tippe „📂 Audio“ zum Laden', 10, h / 2 + 3);
+        }
+      } else if (tr.type === 'midi') {
+        const notes = SunMidi.notesOf(tr), full = SunMidi.isFull(tr);
+        const totalSteps = totalBars * 16;
+        const stepW = w / totalSteps;
+        let lo = 36, hi = 72; if (full && notes.length) { lo = 127; hi = 0; notes.forEach(n => { if (n.pitch < lo) lo = n.pitch; if (n.pitch > hi) hi = n.pitch; }); if (hi - lo < 12) hi = lo + 12; }
+        const seen = new Set();   // gleiche Rechtecke nur einmal zeichnen (alte, gefaltete Spuren)
+        const list = full ? notes : notes.filter(n => { const q = n.start + '|' + n.pitch + '|' + n.dur; if (seen.has(q)) return false; seen.add(q); return true; });
+        for (let s = 0; s < totalSteps; s += full ? totalSteps : 32) {
+          list.forEach(n => {
+            const x = (s + n.start) * stepW;
+            const nw = Math.max(full ? 1.2 : 2, n.dur * stepW - (full ? 0 : 1));
+            ctx.fillRect(x, h - 6 - (n.pitch - lo) / (hi - lo) * (h - 12), nw, 3.5);
+          });
+        }
+      } else if (tr.type === 'kick' || tr.type === 'bass' || tr.type === 'fx') {
+        const totalSteps = totalBars * 16;
+        const stepW = w / totalSteps;
+        const pattern = tr.type === 'kick' ? dawState.seqKick : (tr.type === 'bass' ? dawState.seqBass : dawState.seqFx);
+        for (let s = 0; s < totalSteps; s++) {
+          if (pattern[s % 16]) {
+            const x = s * stepW;
+            const bh = tr.type === 'kick' ? h * 0.65 : h * 0.5;
+            ctx.fillRect(x, h - bh - 4, Math.max(2, stepW - 1), bh);
+          }
+        }
+      }
+
+    }
+
     function renderAllTrackCanvases() {
       const totalBars = audioEngine.getTotalArrangementBars();
       const totalSec = totalBars * 4 * (60 / dawState.bpm);
       const trimSec = dawState.startOffsetMs / 1000;
       const playRatio = totalSec > 0 ? ((dawState.playheadSec % totalSec) / totalSec) : 0;
 
+      const lanesEl = document.getElementById('multitrack-lanes'), box = dawState.isPlaying && lanesEl ? lanesEl.getBoundingClientRect() : null;
       document.querySelectorAll('.track-lane-canvas').forEach(canvas => {
         const trId = canvas.dataset.trackId;
         const tr = dawState.tracks.find(t => t.id === trId);
@@ -387,88 +478,23 @@
         const w = Math.max(100, Math.floor(rect.width));
         const h = Math.max(40, Math.floor(rect.height));
 
+        if (box && (rect.bottom < box.top - 60 || rect.top > box.bottom + 60)) return;   // aus dem Bild gescrollt
         if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
           canvas.width = w * dpr;
           canvas.height = h * dpr;
         }
 
+        /* Raster und Wellenform/Noten ändern sich beim Abspielen nicht: einmal zeichnen, danach nur das fertige Bild und den Strich */
+        const sig = [w, h, dpr, totalBars, dawState.bpm, trimSec, tr.color, !!tr.mute, laneSig(tr)].join('|');
+        let bg = laneCache.get(canvas);
+        if (!bg || bg.sig !== sig) {
+          bg = { sig, c: (bg && bg.c) || document.createElement('canvas') }; bg.c.width = w * dpr; bg.c.height = h * dpr;
+          const g = bg.c.getContext('2d'); g.scale(dpr, dpr); drawLaneStatic(g, tr, w, h, totalBars, totalSec, trimSec); laneCache.set(canvas, bg);
+        }
         const ctx = canvas.getContext('2d');
         ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, canvas.width, canvas.height); ctx.drawImage(bg.c, 0, 0);
         ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, w, h);
-
-        const barPx = w / totalBars;
-        const gridStride = barPx >= 6 ? 1 : (barPx * 4 >= 6 ? 4 : 16);
-        for (let b = gridStride; b < totalBars; b += gridStride) {
-          const x = (b / totalBars) * w;
-          ctx.strokeStyle = b % 4 === 0 ? 'rgba(148,163,184,0.22)' : 'rgba(148,163,184,0.08)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(x, 0);
-          ctx.lineTo(x, h);
-          ctx.stroke();
-        }
-
-        ctx.globalAlpha = tr.mute ? 0.25 : 0.9;
-        ctx.fillStyle = tr.color;
-
-        if (Array.isArray(tr.clips) && (tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic')) {
-          ClipModel.drawLane(ctx, tr, w, h, totalSec);
-        } else if (tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic') {
-          const buf = dawState.buffers[tr.id];
-          if (buf && buf.__parked) {
-            const pk = ClipModel.peaks(buf), spb = buf.sampleRate / 256, st0 = trimSec * spb, vb = totalSec * spb, mid = h / 2;
-            for (let x = 0; x < w; x++) { const b0 = Math.floor(st0 + x * vb / w), b1 = Math.max(b0 + 1, Math.floor(st0 + (x + 1) * vb / w)); let m = 0; for (let b = Math.max(0, b0); b < b1 && b < pk.length; b++) if (pk[b] > m) m = pk[b]; const bh = Math.max(1.5, m * h * 0.85); ctx.fillRect(x, mid - bh / 2, 1.5, bh); }
-          } else if (buf) {
-            const data = buf.getChannelData(0);
-            const startSamp = Math.floor(trimSec * buf.sampleRate);
-            const viewSamps = Math.floor(totalSec * buf.sampleRate);
-            const spp = Math.max(1, Math.floor(viewSamps / w));
-            const midY = h / 2;
-
-            for (let x = 0; x < w; x++) {
-              const idx = startSamp + x * spp;
-              if (idx >= data.length) break;
-              let pk = 0;
-              const step = Math.max(1, Math.floor(spp / 6));
-              for (let j = 0; j < spp && idx + j < data.length; j += step) {
-                const v = Math.abs(data[idx + j]);
-                if (v > pk) pk = v;
-              }
-              const bh = Math.max(1.5, pk * h * 0.85);
-              ctx.fillRect(x, midY - bh / 2, 1.5, bh);
-            }
-          } else {
-            ctx.fillStyle = 'rgba(148,163,184,0.45)';
-            ctx.font = '10px JetBrains Mono, monospace';
-            ctx.fillText(tr.type === 'mic' ? 'Bereit für Mikrofon-Aufnahme (● Rec)...' : 'Leere Audio-Spur – tippe „📂 Audio“ zum Laden', 10, h / 2 + 3);
-          }
-        } else if (tr.type === 'midi') {
-          const notes = tr.id === dawState.activeMidiTrackId ? dawState.midiNotes : (tr.midiNotes || []);
-          const totalSteps = totalBars * 16;
-          const stepW = w / totalSteps;
-          for (let s = 0; s < totalSteps; s += 32) {
-            notes.forEach(n => {
-              const x = (s + n.start) * stepW;
-              const nw = Math.max(2, n.dur * stepW - 1);
-              const normPitch = (n.pitch - 36) / 36;
-              const y = h - 6 - normPitch * (h - 12);
-              ctx.fillRect(x, y, nw, 3.5);
-            });
-          }
-        } else if (tr.type === 'kick' || tr.type === 'bass' || tr.type === 'fx') {
-          const totalSteps = totalBars * 16;
-          const stepW = w / totalSteps;
-          const pattern = tr.type === 'kick' ? dawState.seqKick : (tr.type === 'bass' ? dawState.seqBass : dawState.seqFx);
-          for (let s = 0; s < totalSteps; s++) {
-            if (pattern[s % 16]) {
-              const x = s * stepW;
-              const bh = tr.type === 'kick' ? h * 0.65 : h * 0.5;
-              ctx.fillRect(x, h - bh - 4, Math.max(2, stepW - 1), bh);
-            }
-          }
-        }
-
         ctx.globalAlpha = 1.0;
 
         // Playhead Line

@@ -4,14 +4,24 @@
      Gruppen: „Kommt definitiv“ (Kommt) · „Zum Testen“ (Zum Testen) · „Ideen“ (Idee). Datei leer lassen = keine Vorschau.
      Wichtig: Nennt der Titel keine NEUERE Version als die installierte App, ignoriert die App diese Datei und zeigt den eingebauten Text. -->
 
-## Version 1.82 – in Arbeit
+## Version 1.87 – in Arbeit
 
 ### Kommt definitiv
+- 1.87 – mehr Platz: kompakte Spurzeilen im Hochformat, kleinerer Kopf in den großen Fenstern, Drum-Schritte groß genug zum Treffen, Hinweise für Finger statt Maus
+- Danach – Songteile verschieben, verdoppeln und kürzen (Refrain zweimal, Strophe ohne Drums)
+- Effekt-Pad: Filter, Echo und Stottern mit dem Finger spielen – oder durch Neigen des Handys (Lagesensor); die Bewegung wird als Automation gespeichert
+- Jam-Szenen: eine ganze Spalte auf einmal starten, den Jam als Arrangement aufnehmen
+- Drums: Muster A bis D, Swing, Anschlagstärke
+- Mehrere Aufnahmen pro Spur, daraus die besten Stellen wählen
 - Feinschliff nach deinem Test der neuen Dockbars, Rand-Seiten und Player-Kopfzeile
 - Gezielte Prüfung großer Audiodateien im Player, falls er bei dir weiter hängt
 - Feinschliff nach deinem Test der Android-Funktionen (Ordner-Dialog, Benachrichtigung)
 
 ### Zum Testen
+- MIDI (1.86): Song öffnen, in der Leiste über den Spuren „In voller Länge laden“ antippen, dann an einer Spur auf „MIDI“ oder „Beide“ stellen. Läuft der Ton ohne Aussetzer weiter? Sitzt das MIDI im Takt mit dem Audio? Passen die Klänge?
+- Spuren (1.85): Öffne deinen Song und tippe auf „Zusammenfassen“, danach auf „Aufbau erkennen“. Stimmen die Namen? Klingt es ohne das doppelte MIDI sauberer? Sitzen Strophen und Refrains etwa richtig, oder wo liegt die App daneben?
+- Mixer (1.85): Lassen sich die Fader und das Panorama gut mit dem Finger bedienen?
+- DJ Sunny (1.84): Gefällt der kürzere Übergang zwischen den Videos? Steht Sunny beim Öffnen des Players sofort da statt des grauen Symbols? Vollbild im Hochformat: lieber „füllend“ oder „ganzes Bild“?
 - Jam in der Haupt-App (1.81): Optionen → Labor → „Jam“ einschalten, Song mit Stems laden, Menü ☰ → „🎹 Jam“. Läuft alles so wie in der Test-App? Rückblick → „In DAW-Spur“: Passt die neue Spur zum Rest deines Projekts?
 - Beat-Sync (1.75): Im DJ-Bildschirm zwei Titel mit ähnlichem Tempo laden, A starten, bei B „Sync“ drücken und B starten. Setzt B auf dem Schlag von A ein (Bassdrums übereinander, kein „Flammen“)? Schleicht es sich über ein, zwei Minuten auseinander (Titel mit leicht schwankendem Tempo)? Stimmt „×1/×2/÷2“ neben der BPM, wenn die Erkennung um die Hälfte oder das Doppelte danebenliegt? Bei großen MP3-DJ-Sets sagt Sync, dass der Takt-Anfang unbekannt ist: ist das ein Problem?
 - Player im Alltag (1.35, 1.39, 1.43, 1.48): Startet ein langer Titel (200 MB) aus dem Ordner-Dialog schnell und lässt sich spulen? Bleibt der Player beim Einlesen großer Ordner bedienbar? Schlaf-Timer (Mond oben rechts): klappen „15 Minuten“ und „Nach diesem Titel“, sanftes Ausblenden, auch bei gesperrtem Bildschirm? Titel als Spur (Symbol neben dem X): landet er in der DAW, klappt „Zurück“, kommt bei langen Titeln die Speicher-Rückfrage?
@@ -24,4 +34,6 @@
 - Anleitung und Labor (1.46, 1.47): Rundgang und Handbuch durchgehen – stimmt alles mit der App überein, fehlt etwas? Ist das Labor verständlich, und welche Ideen sollen als Erstes hinein?
 
 ### Ideen
+- Referenzsong zum Vergleichen, Projektversionen, Export als DAWproject für Cubase, Bitwig und Studio One
+- Beatbox zu Drums, Songtext-Spur zum Einrappen, Tonhöhenkorrektur, Sunny als Studiohilfe, Stems auf dem Handy trennen
 - Equalizer als Standbild in der Benachrichtigung (Android erlaubt keine flüssige Animation)

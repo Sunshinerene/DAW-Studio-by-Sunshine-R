@@ -485,7 +485,7 @@
           const node = this.channelNodes[tr.id];
           if (!node) return;
 
-          const audible = anySolo ? tr.solo : !tr.mute;
+          const audible = (anySolo ? tr.solo : !tr.mute) && !tr.pairOff;
           node.fader.gain.setTargetAtTime(audible ? tr.vol : 0, now, 0.015);
           node.panner.pan.setTargetAtTime(tr.pan, now, 0.015);
 
@@ -511,6 +511,7 @@
 
       // Summe der Arrangement-Abschnitte (Intro, Verse, ...) in Takten
       getSectionBarsSum() {
+        if (window.SunParts) SunParts.sync();
         return dawState.sections.reduce((acc, s) => acc + s.bars, 0);
       }
 
@@ -523,6 +524,7 @@
           const buf = dawState.buffers[tr.id];
           if (buf) longest = Math.max(longest, buf.duration - trimSec);
         });
+        if (!longest) longest = SunMidi.endSec();   // reines MIDI-Projekt: Länge der Noten
         return Math.max(0, longest);
       }
 
@@ -571,6 +573,7 @@
         this.nextStepTime = now - frac * secPer16th;
 
         this.startAudioStemSources(now, dawState.playheadSec);
+        try { SunMidi.kill(); SunMidi.chase(this, now, float16th % (this.getTotalArrangementBars() * 16)); } catch (err) { console.warn('[MIDI]', err); }
         this.timerId = window.WorkerTick ? WorkerTick.start(() => this.schedulerLoop(), 22) : setInterval(() => this.schedulerLoop(), 22);
       }
 
@@ -582,6 +585,7 @@
         }
         this.stopAudioStemSources();
         try { SpessaEngine.panic(); } catch (_) {}
+        try { SunMidi.kill(); } catch (_) {}
 
         if (resetZero) {
           dawState.playheadSec = 0;
@@ -669,6 +673,7 @@
 
         const secPer16th = (60 / dawState.bpm) / 4;
         const lookaheadSec = document.hidden ? 0.6 : 0.11;
+        SunMidi.sync();
         const totalBars = this.getTotalArrangementBars();
         const totalArrSec = totalBars * 4 * (60 / dawState.bpm);
 
@@ -692,12 +697,16 @@
           }
         }
 
+        /* War das Gerät kurz überlastet, verpasste Schritte überspringen – sie alle auf einmal nachzuholen würde die Überlast nur verlängern */
+        const late = this.ctx.currentTime - this.nextStepTime;
+        if (late > 0.15) { const n = Math.floor(late / secPer16th); this.nextStepTime += n * secPer16th; this.stepCounter32 += n; }
+
         while (this.nextStepTime < this.ctx.currentTime + lookaheadSec) {
           const step32 = this.stepCounter32 % 32;
           const step16 = this.stepCounter32 % 16;
           const barIdx = Math.floor(this.stepCounter32 / 16);
 
-          this.scheduleStep(this.nextStepTime, step32, step16, barIdx, secPer16th);
+          this.scheduleStep(this.nextStepTime, step32, step16, barIdx, secPer16th, this.stepCounter32 % (totalBars * 16));
 
           const uiDelay = Math.max(0, (this.nextStepTime - this.ctx.currentTime) * 1000);
           setTimeout(() => {
@@ -712,7 +721,7 @@
         }
       }
 
-      scheduleStep(time, step32, step16, barIdx, secPer16th) {
+      scheduleStep(time, step32, step16, barIdx, secPer16th, absStep) {
         const { section, barInSection } = this.getSectionAtBar(barIdx);
 
         // Apply Section Clip Gating per Track
@@ -802,14 +811,8 @@
         // 4. MIDI Synth Tracks
         dawState.tracks.filter(t => t.type === 'midi' || t.id === 'midiSynth').forEach(mtr => {
           const node = this.channelNodes[mtr.id];
-          if (!node || mtr.sectionClips[section.id] === false) return;
-          const notes = mtr.id === dawState.activeMidiTrackId ? dawState.midiNotes : (mtr.midiNotes || []);
-          const vels = mtr.id === dawState.activeMidiTrackId ? dawState.stepVelocities : (mtr.stepVelocities || dawState.stepVelocities);
-          notes.filter(n => n.start === step32).forEach(note => {
-            const vel = (vels[step32] || note.vel || 105) / 127;
-            const durSec = Math.max(0.06, note.dur * secPer16th * 0.95);
-            synthMidiVoice(this.ctx, node.input, time, midiVoiceOpts(mtr, { midiNote: note.pitch, durationSec: durSec, velocity: vel }));
-          });
+          if (!node || mtr.pairOff || mtr.sectionClips[section.id] === false) return;
+          SunMidi.playStep(this, mtr, node.input, absStep, time, secPer16th);
         });
 
         // 5. FX & Transitions Tracks

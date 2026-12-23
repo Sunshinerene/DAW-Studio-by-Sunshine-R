@@ -2,6 +2,40 @@
 <!-- Pflege: Ganz oben einen neuen Abschnitt „## Version · Datum · Titel“ anlegen, darunter die Neuerungen als Stichpunkte.
      Der oberste Abschnitt wird (1) in die App eingebaut („Was ist neu“) und (2) bei GitHub als Release-Text veröffentlicht. -->
 
+## 1.86 · 2026-12-23 · MIDI läuft in voller Songlänge und ohne Hänger
+- Fix: **MIDI brachte die App zum Stottern.** Beim Laden wurden alle Noten eines Songs auf zwei Takte zusammengestaucht, dadurch starteten Dutzende Töne gleichzeitig. Jetzt steht jede Note an ihrer Stelle im Song, und die Zahl gleichzeitiger Töne ist begrenzt.
+- Neu: **Vorhandene Projekte reparieren.** Die Leiste über den Spuren bietet „In voller Länge laden“ an. Die App holt deine Original-MIDI-Dateien aus ihrem Speicher; fehlen sie, wählst du die ZIP von Suno noch einmal.
+- Neu: **Passende Klänge für MIDI-Spuren**, darunter ein Drumkit. Schlagzeug klingt damit nach Schlagzeug.
+- Neu: **Blättern im MIDI-Editor.** Mit ◀ ▶ oder dem Regler gehst du durch den ganzen Song, „Folgen“ springt beim Abspielen mit.
+- Besser: **Anzeige beim Abspielen deutlich flüssiger**, vor allem bei vielen Spuren. Kommt das Handy kurz nicht mit, fängt sich der Ton sofort wieder.
+- Fix: „Zurück“ konnte Noten in die falsche MIDI-Spur legen.
+- Hinweis: Nur Live-Update nötig, keine neue APK.
+
+## 1.85 · 2026-12-23 · Spuren, Songaufbau und Mixer aufgeräumt
+- Neu: **Spuren heißen nach dem Instrument.** Statt überall „Das alte P…“ steht da jetzt „Backing Vocals“, „Drums“ oder „Bass“ – in den Spuren, im Mixer und im Jam. Alte Projekte werden beim Öffnen ergänzt. Tippst du auf einen Namen, kannst du ihn ändern.
+- Neu: **Audio und MIDI sind eine Spur.** Bisher spielte jedes Instrument doppelt, einmal als Audio und einmal als MIDI. Jetzt wählst du an der Spur **Audio · MIDI · Beide** (Standard: Audio). Bei alten Projekten fragt eine Leiste über den Spuren, ob sie zusammenfassen soll.
+- Neu: **Der Songaufbau passt zum Song.** Die App erkennt Intro, Strophen, Refrains, Break und Outro aus den Spuren, statt fest 24 Takte anzunehmen. Unter **☰ → Songaufbau** änderst du Namen und Längen, teilst Teile oder legst fest, welche Spur wo spielt.
+- Neu: **Mixer im App-Design** mit größeren Fadern, 0-dB-Strich und **Panorama je Kanal**. Doppelt tippen setzt zurück.
+- Fix: Der Import-Assistent schneidet ein **Intro ohne Schlagzeug** nicht mehr ab, wenn du „Takt 1 ausrichten“ übernimmst.
+- Hinweis: Nur Live-Update nötig, keine neue APK.
+
+## 1.84 · 2026-12-23 · DJ Sunny: kürzere Übergänge
+- Besser: **Die beiden Sunny-Videos überschneiden sich nur noch ganz kurz** (0,1 bis 0,2 statt bis zu 0,6 Sekunden). Dadurch sieht man Sunny beim Wechsel kaum noch doppelt.
+- Besser: Das zweite Video endet etwas früher, bevor die Bewegung am Schluss langsamer wird.
+- Hinweis: Nur Live-Update nötig, keine neue APK.
+
+## 1.83 · 2026-12-23 · DJ Sunny tanzt ohne Hänger durch
+- Fix: **Hänger am Ende der Sunny-Videos.** Beide Videos stehen bei Sekunde 9 rund eine Sekunde lang fast still. Diese Stelle wird jetzt übersprungen, und Sunny tanzt direkt weiter.
+- Besser: **Weniger Wiederholung.** Das zweite Video beginnt mit denselben zehn Sekunden wie das erste. Die laufen jetzt nur noch einmal pro Schleife.
+- Hinweis: Nur Live-Update nötig, keine neue APK.
+
+## 1.82 · 2026-12-23 · DJ Sunny flüssiger, Dockbar-Effekt mit Seiten
+- Fix: **Kein graues Abspiel-Symbol mehr.** DJ Sunny steht sofort als Bild da, auch bevor das Video geladen ist oder solange die Musik pausiert.
+- Besser: **Weicher Wechsel in der Video-Schleife.** Das nächste Video läuft schon unsichtbar mit, bevor es eingeblendet wird, und liegt ganz im Speicher. Außerdem wird das Bild beim Überblenden nicht mehr kurz dunkler.
+- Neu: **DJ Sunny füllt im Hochformat den ganzen Bildschirm.** Die Bedienung liegt darüber, ein Tipp aufs Bild blendet sie aus. Der neue Knopf neben dem X schaltet auf „ganzes Bild“ um, deine Wahl bleibt gemerkt.
+- Neu: **Der Dockbar-Effekt beachtet die Seiten.** Er folgt jetzt „Seiten der Fenster“ (Standard: nur unten). Unter **Optionen → Effekte → Dockbar-Effekt → „Seiten der Leisten“** wählst du bei Bedarf etwas anderes. Für das bisherige Aussehen rundum tippst du dort alle vier Seiten an.
+- Hinweis: Nur Live-Update nötig, keine neue APK.
+
 ## 1.81 · 2026-12-23 · Jam ist jetzt in der Haupt-App
 - Neu in der Haupt-App: **Jam** – spiele deinen Song als Pads. Einschalten unter **Optionen → Labor (Beta) → „Jam“**, danach im Menü (☰) auf „🎹 Jam“ tippen, am besten im Querformat.
 - So geht es: Jede Audio-Spur wird zu einer Reihe mit vier Pads aus **ganzen Takten**. Antippen startet eine Schleife, weitere Pads steigen auf der nächsten Eins ein und bleiben im Takt.

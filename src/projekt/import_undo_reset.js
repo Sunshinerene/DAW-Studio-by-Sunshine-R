@@ -12,11 +12,12 @@
   const snap = () => ({
     tracks: JSON.parse(JSON.stringify(dawState.tracks)),
     buffers: { ...dawState.buffers },
-    midiNotes: JSON.parse(JSON.stringify(dawState.midiNotes)),
+    midiNotes: JSON.parse(JSON.stringify(dawState.midiNotes)), act: dawState.activeMidiTrackId,
     seq: SEQ.map(k => [...dawState[k]]),
     vel: [...dawState.stepVelocities],
     trim: dawState.startOffsetMs,
     mk: JSON.parse(JSON.stringify(dawState.markers || [])),
+    sec: JSON.parse(JSON.stringify(dawState.sections || [])),
     sub: $('status-subtitle').textContent
   });
   const redoStack = [];
@@ -39,9 +40,10 @@
   function restoreSnap(s) {
     dawState.tracks = s.tracks; dawState.buffers = s.buffers; dawState.midiNotes = s.midiNotes;
     SEQ.forEach((k, i) => { dawState[k] = s.seq[i]; });
-    dawState.stepVelocities = s.vel; dawState.startOffsetMs = s.trim; if (s.mk) dawState.markers = s.mk;
-    const firstMidi = dawState.tracks.find(t => t.type === 'midi');
-    dawState.activeMidiTrackId = firstMidi ? firstMidi.id : null;
+    dawState.stepVelocities = s.vel; dawState.startOffsetMs = s.trim; if (s.mk) dawState.markers = s.mk; if (s.sec && s.sec.length) { dawState.sections = s.sec; safe(renderArrangementHeaderBar); }
+    /* dieselbe MIDI-Spur wieder aktiv machen – sonst landeten ihre Noten in der ersten MIDI-Spur */
+    const firstMidi = dawState.tracks.find(t => t.type === 'midi' && t.id === s.act) || dawState.tracks.find(t => t.type === 'midi');
+    dawState.activeMidiTrackId = firstMidi ? firstMidi.id : null; if (firstMidi && firstMidi.id !== s.act) dawState.midiNotes = JSON.parse(JSON.stringify(firstMidi.midiNotes || []));
     $('status-subtitle').textContent = s.sub;
     refreshAll();
   }
@@ -99,7 +101,7 @@
         const decoded = await (window.__projectIO && window.__projectIO.decodeKeep ? window.__projectIO.decodeKeep(raw, f.name) : audioEngine.ctx.decodeAudioData(raw.slice(0)));
         dawState.buffers[tr.id] = decoded; delete tr.clips;
         if (/^Audio Spur/i.test(tr.name)) {
-          tr.name = f.name.replace(/.[^/.]+$/, '').slice(0, 28);
+          tr.name = SunNames.one(f.name);
         }
         if (/vocal|vox|voice|acap|rap|sing/i.test(f.name)) {
           tr.vocalCleanup = true;
@@ -129,6 +131,7 @@
     SEQ.forEach(k => { dawState[k] = new Array(16).fill(0); });
     dawState.stepVelocities = new Array(32).fill(108);
     dawState.startOffsetMs = 0; dawState.playheadSec = 0;
+    if (window.SunParts && SunParts.fitted()) { SunParts.reset(); safe(renderArrangementHeaderBar); }
     $('status-subtitle').textContent = 'Leeres Projekt – Spur erstellen oder Datei laden';
     refreshAll();
     safe(updatePlayButtonUI); safe(updateClockLCD);
@@ -307,6 +310,14 @@
     return meta;
   }
 
+  /* zwischengespeicherte Import-Dateien nach Namen, neueste zuerst: [{ name, savedAt, get() → ArrayBuffer }] */
+  async function cachedFiles(rx) {
+    const out = [], dir = await getStemCacheDir();
+    if (dir) for await (const [n, h] of dir.entries()) { if (!/\.json$/.test(n)) continue; try { const m = JSON.parse(await (await h.getFile()).text()); if (rx.test(m.name)) out.push({ name: m.name, savedAt: m.savedAt || 0, get: async () => (await (await dir.getFileHandle(m.storedName)).getFile()).arrayBuffer() }); } catch (_) {} }
+    try { const db = await openStemCacheDB(); const l = await new Promise((ok, no) => { const q = db.transaction('stems').objectStore('stems').getAll(); q.onsuccess = () => ok(q.result || []); q.onerror = () => no(q.error); }); l.forEach(r => { if (rx.test(r.name) && r.blob) out.push({ name: r.name, savedAt: r.savedAt || 0, get: () => r.blob.arrayBuffer() }); }); } catch (_) {}
+    return out.sort((a, b) => b.savedAt - a.savedAt);
+  }
+
   async function getStemCacheUsage() {
     try {
       const estimate = await navigator.storage?.estimate?.();
@@ -424,11 +435,13 @@
       dawState.buffers = {};
       dawState.midiNotes = [];
       dawState.activeMidiTrackId = null;
+      if (window.SunParts && SunParts.fitted()) { SunParts.reset(); safe(renderArrangementHeaderBar); }   // der alte Songaufbau gehört zum alten Song
     }
+    const names = SunNames.fromFiles(sel.map(x => items[x.i].name)), made = [];   // Instrument statt Songtitel
 
     let ok = 0, midi = 0; const failed = [], newIds = [];
-    for (const { i, target } of sel) {
-      const it = items[i];
+    for (const [pos, { i, target }] of sel.entries()) {
+      const it = items[i], cleanName = names[pos];
       try {
         const raw = await saveImportItemToCache(it);
         if (it.kind === 'midi') {
@@ -436,8 +449,7 @@
             ? dawState.tracks.find(t => t.id === target && t.type === 'midi')
             : null;
           if (!midiTr) {
-            const cleanName = it.name.replace(/.[^/.]+$/, '').slice(0, 28);
-            midiTr = createTrack('midi', cleanName);
+            midiTr = createTrack('midi', cleanName); made.push({ id: midiTr.id, kind: 'midi', file: it.name });
           } else {
             selectMidiTrackForEditor(midiTr.id);
           }
@@ -448,7 +460,6 @@
         }
 
         const decoded = await (window.__projectIO && window.__projectIO.decodeKeep ? window.__projectIO.decodeKeep(raw, it.name) : audioEngine.ctx.decodeAudioData(raw.slice(0)));
-        const cleanName = it.name.replace(/.[^/.]+$/, '').slice(0, 28);
         const looksLikeVocals = /vocal|vox|voice|acap|rap|sing/i.test(it.name);
 
         let tr = (target && target !== 'new')
@@ -460,6 +471,7 @@
             vocalCleanup: looksLikeVocals,
             lowCut: looksLikeVocals
           });
+          made.push({ id: tr.id, kind: 'audio', file: it.name });
         } else if (/^Audio Spur/i.test(tr.name)) {
           tr.name = cleanName;
         }
@@ -474,6 +486,7 @@
       }
     }
 
+    const paired = window.SunPairs ? SunPairs.linkImported(made) : 0;   // gleiches Instrument als Audio und MIDI → eine Spur mit Umschalter
     refreshAll();
     if (useAutoTrim && ok > 0) {
       try { autoTrimSilence(); }
@@ -481,8 +494,8 @@
         console.warn('Auto-Trim konnte nicht ausgeführt werden:', trimError);
       }
     }
-    $('status-subtitle').textContent = `${dawState.tracks.length} Spur(en) aktiv`;
-    toast(ok + midi ? `${ok} Audio-Spur(en), ${midi} MIDI geladen.` : `Keine Datei importiert.`, ok + midi ? 'success' : 'warn');
+    $('status-subtitle').textContent = spurenText();
+    toast(ok + midi ? `${ok} Audio-Spur(en), ${midi} MIDI geladen.${paired ? ` ${paired} ${paired === 1 ? 'Instrument' : 'Instrumente'} zusammengefasst: Es spielt das Audio, MIDI schaltest du an der Spur um.` : ''}` : `Keine Datei importiert.`, ok + midi ? 'success' : 'warn');
     if (failed.length) toast(`Importfehler (${failed.length}): ${failed[0].slice(0, 150)}`, 'error');
     try { if (ok > 0 && window.__afterImport) window.__afterImport({ ok, midi, ids: newIds, mode }); } catch (e) { console.warn(e); }
   }
@@ -554,12 +567,14 @@
     const raw = await blob.arrayBuffer();
     const decoded = await (window.__projectIO && window.__projectIO.decodeKeep ? window.__projectIO.decodeKeep(raw, fileName) : audioEngine.ctx.decodeAudioData(raw.slice(0)));
     pushUndo();
-    const name = String(title || fileName || 'Titel').replace(/\.[^/.]+$/, '').slice(0, 28);
+    const name = String(title || fileName || 'Titel').replace(/\.[^/.]+$/, '').slice(0, 48);
     const tr = createTrack('audio', name);
     dawState.buffers[tr.id] = decoded; delete tr.clips; tr.mute = false;
     refreshAll();
     return { id: tr.id, num: tr.num, name: tr.name, seconds: decoded.duration };
   };
+
+  window.__importTools = { cachedFiles, collect };
 
   window.handleUniversalFileImport = async function (fileList) {
     const files = Array.from(fileList || []);
