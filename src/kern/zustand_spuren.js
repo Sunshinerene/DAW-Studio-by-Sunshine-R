@@ -78,8 +78,10 @@
       seqKick: new Array(16).fill(0),
       seqBass: new Array(16).fill(0),
       seqBassPitch: new Array(16).fill(0),
+      seqClap: new Array(16).fill(0),
       seqHat:  new Array(16).fill(0),
       seqFx:   new Array(16).fill(0),
+      drums: null,               // Muster A–D, Swing, Übergang (audio/drums/muster.js)
       autoDropFx: true,
       currentStep16: -1,
 
@@ -221,7 +223,7 @@
       const mate = window.SunPairs ? SunPairs.partner(removed) : null, gone = mate && mate.pairOff ? mate : null;
       if (mate && !gone) { delete mate.pair; delete mate.pairOff; }
       dawState.tracks = dawState.tracks.filter(t => t !== removed && t !== gone);
-      [removed, gone].forEach(t => { if (t) delete dawState.buffers[t.id]; });
+      [removed, gone].forEach(t => { if (t) delete dawState.buffers[t.id]; }); if (removed.takes) SunTakes.sweep();
 
       [removed, gone].forEach(t => {
         if (!t || !audioEngine.channelNodes || !audioEngine.channelNodes[t.id]) return;

@@ -73,6 +73,7 @@
       if (!volatile.has(key) && key in dawState) dawState[key] = value;
     });
     dawState.jam = payload.state.jam || null; if (!('arr' in payload.state)) dawState.arr = null; if (!Array.isArray(payload.state.pad)) dawState.pad = [];   // ältere Projekte: kein Umbau, keine Effekt-Bewegungen
+    if (window.SunDrums) SunDrums.upgrade(payload.state);
     dawState.isPlaying = false;
     dawState.playheadSec = 0;
     dawState.isRecordingMic = false;
@@ -216,7 +217,7 @@
     if (needsHydrate(payload)) return hydratePayload(payload).then(() => restoreCore(payload));
     return restoreCore(payload);
   }
-  window.__projectIO = { makePayload, restorePayload, hydratePayload, decodeKeep, srcOf: ab => SRC.get(ab) || null, compactOf: compactSource };
+  window.__projectIO = { makePayload, restorePayload, hydratePayload, decodeKeep, keep: (ab, blob, name) => SRC.set(ab, { blob, name: name || '' }), srcOf: ab => SRC.get(ab) || null, compactOf: compactSource };
   window.addEventListener('DOMContentLoaded', () => {
     $('btn-save-project')?.addEventListener('click', () => (window.Home && window.Home.save) ? window.Home.save() : saveNamedProject());
     $('btn-open-projects')?.addEventListener('click', () => (window.Home && window.Home.open) ? window.Home.open() : openProjectLibrary());

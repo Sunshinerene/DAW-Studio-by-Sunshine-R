@@ -578,7 +578,7 @@
         updatePlayButtonUI();
 
         /* 40 ms Vorlauf: „jetzt“ ist für den Ton-Thread schon vorbei – so beginnen alle Spuren, Drums und Noten exakt gleichzeitig */
-        const now = Math.ceil((this.ctx.currentTime + 0.04) * this.ctx.sampleRate) / this.ctx.sampleRate;
+        const now = Math.ceil(Math.max(this.ctx.currentTime + 0.04, this.startAt || 0) * this.ctx.sampleRate) / this.ctx.sampleRate;   /* startAt: fester Startpunkt nach dem Vorzähler (aufnahme.js) */
         this.playStartCtxTime = now;
         this.playStartOffsetSec = dawState.playheadSec;
 
@@ -726,13 +726,14 @@
           const step16 = this.stepCounter32 % 16;
           const barIdx = Math.floor(this.stepCounter32 / 16);
 
+          const drumIdx = SunDrums.index(barIdx);
           this.scheduleStep(this.nextStepTime, step32, step16, barIdx, secPer16th, this.stepCounter32 % (totalBars * 16));
 
           const uiDelay = Math.max(0, (this.nextStepTime - this.ctx.currentTime) * 1000);
           setTimeout(() => {
             if (dawState.isPlaying) {
               dawState.currentStep16 = step16;
-              updateStepHighlightUI(step16);
+              updateStepHighlightUI(step16, drumIdx);
             }
           }, uiDelay);
 
@@ -743,12 +744,13 @@
 
       scheduleStep(time, step32, step16, barIdx, secPer16th, absStep) {
         const { section, barInSection } = this.getSectionAtBar(barIdx);
+        const DM = SunDrums, P = DM.at(barIdx), tS = time + DM.delay(step16, secPer16th);   /* Drum-Muster dieses Takts, Schlagzeit mit Swing */
 
         // Apply Section Clip Gating per Track
         dawState.tracks.forEach(tr => {
           const node = this.channelNodes[tr.id];
           if (node) {
-            const activeInSec = tr.sectionClips[section.id] !== false;
+            const activeInSec = DM.plays(tr, section);
             node.sectionGate.gain.setTargetAtTime(activeInSec ? 1.0 : 0.0, time, 0.008);
           }
         });
@@ -763,19 +765,18 @@
         let anyKickFired = false;
         kickTracks.forEach(ktr => {
           const node = this.channelNodes[ktr.id];
-          const kActive = node && ktr.sectionClips[section.id] !== false && !ktr.mute;
+          const kActive = node && DM.plays(ktr, section) && !ktr.mute;
           if (!kActive) return;
-          if (dawState.seqKick[step16]) {
+          if (P.kick[step16]) {
             anyKickFired = true;
-            synthKick(this.ctx, node.input, time, {
+            synthKick(this.ctx, DM.out(this.ctx, node.input, P.kick[step16]), tS, {
               tuneHz: dawState.kickTuneHz,
               punch: dawState.kickPunch,
               decayMs: dawState.kickDecayMs
             });
           }
-          if (dawState.seqHat[step16]) {
-            synthHatClap(this.ctx, node.input, this.noiseBuffer, time, step16);
-          }
+          if (P.clap[step16]) synthHatClap(this.ctx, DM.out(this.ctx, node.input, P.clap[step16]), this.noiseBuffer, tS, 4);
+          if (P.hat[step16]) synthHatClap(this.ctx, DM.out(this.ctx, node.input, P.hat[step16]), this.noiseBuffer, tS, DM.hatStep(step16));
         });
 
         if (anyKickFired) {
@@ -790,10 +791,10 @@
               .forEach(t => {
                 const g = this.channelNodes[t.id]?.scGain;
                 if (!g) return;
-                g.gain.cancelScheduledValues(time);
-                g.gain.setValueAtTime(1.0, time);
-                g.gain.linearRampToValueAtTime(minG, time + 0.007);
-                g.gain.exponentialRampToValueAtTime(1.0, time + 0.012 + relSec);
+                g.gain.cancelScheduledValues(tS);
+                g.gain.setValueAtTime(1.0, tS);
+                g.gain.linearRampToValueAtTime(minG, tS + 0.007);
+                g.gain.exponentialRampToValueAtTime(1.0, tS + 0.012 + relSec);
               });
             dawState.lastDuckTime = performance.now();
             dawState.lastDuckDb = scBass * 18;
@@ -804,10 +805,10 @@
             dawState.tracks.filter(t => t.type === 'midi').forEach(t => {
               const g = this.channelNodes[t.id]?.scGain;
               if (!g) return;
-              g.gain.cancelScheduledValues(time);
-              g.gain.setValueAtTime(1.0, time);
-              g.gain.linearRampToValueAtTime(minG, time + 0.007);
-              g.gain.exponentialRampToValueAtTime(1.0, time + 0.012 + relSec);
+              g.gain.cancelScheduledValues(tS);
+              g.gain.setValueAtTime(1.0, tS);
+              g.gain.linearRampToValueAtTime(minG, tS + 0.007);
+              g.gain.exponentialRampToValueAtTime(1.0, tS + 0.012 + relSec);
             });
           }
         }
@@ -815,9 +816,9 @@
         // 3. Bass / 808 Tracks
         dawState.tracks.filter(t => t.type === 'bass' || t.id === 'ownBass').forEach(btr => {
           const node = this.channelNodes[btr.id];
-          if (node && btr.sectionClips[section.id] !== false && dawState.seqBass[step16]) {
-            const pitchOff = dawState.seqBassPitch[step16] || 0;
-            synthBass808(this.ctx, node.input, time, {
+          if (node && DM.plays(btr, section) && P.bass[step16]) {
+            const pitchOff = P.pitch[step16] || 0;
+            synthBass808(this.ctx, DM.out(this.ctx, node.input, P.bass[step16]), tS, {
               rootNote: dawState.midiRoot,
               pitchOffset: pitchOff,
               mode: dawState.bassMode,
@@ -838,11 +839,12 @@
         // 5. FX & Transitions Tracks
         dawState.tracks.filter(t => t.type === 'fx' || t.id === 'fxTrack').forEach(ftr => {
           const node = this.channelNodes[ftr.id];
-          if (!node || ftr.sectionClips[section.id] === false) return;
-          if (dawState.seqFx[step16]) {
-            if (step16 === 0) synthSubImpact(this.ctx, node.input, this.noiseBuffer, time);
-            else if (step16 === 8) synthNoiseRiser(this.ctx, node.input, this.noiseBuffer, time, secPer16th * 8);
-            else synthReverseCrash(this.ctx, node.input, this.noiseBuffer, time, secPer16th * 4);
+          if (!node || !DM.plays(ftr, section)) return;
+          if (P.fx[step16]) {
+            const fxIn = DM.out(this.ctx, node.input, P.fx[step16]);
+            if (step16 === 0) synthSubImpact(this.ctx, fxIn, this.noiseBuffer, time);
+            else if (step16 === 8) synthNoiseRiser(this.ctx, fxIn, this.noiseBuffer, time, secPer16th * 8);
+            else synthReverseCrash(this.ctx, fxIn, this.noiseBuffer, tS, secPer16th * 4);
           }
           if (dawState.autoDropFx) {
             if (section.id === 'verse' && barInSection === section.bars - 2 && step16 === 0) {
@@ -855,105 +857,9 @@
         });
       }
 
-      /**
-       * Live Microphone Recording for Track 08
-       */
-      async toggleMicRecording(targetTrackId = null) {
-        await this.ensureCtx();
-        if (dawState.isRecordingMic) {
-          this.stopMicRecording();
-          return;
-        }
-        const micTr = (targetTrackId && dawState.tracks.find(t => t.id === targetTrackId))
-          || dawState.tracks.find(t => t.type === 'mic');
-        if (!micTr) {
-          toast('Bitte zuerst über „+ Neue Spur“ eine Mikrofon-Spur erstellen.', 'warn');
-          return;
-        }
-        dawState.recordingMicTrackId = micTr.id;
-
-        try {
-          this.micStream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
-          });
-          this.micChunksL = [];
-          this.micChunksR = [];
-
-          this.micSrcNode = this.ctx.createMediaStreamSource(this.micStream);
-          this.micAnalyser = this.ctx.createAnalyser();
-          this.micAnalyser.fftSize = 256;
-
-          this.micProcNode = this.ctx.createScriptProcessor(2048, 2, 2);
-          this.micProcNode.onaudioprocess = (e) => {
-            if (!dawState.isRecordingMic) return;
-            const inL = e.inputBuffer.getChannelData(0);
-            const inR = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : inL;
-            this.micChunksL.push(new Float32Array(inL));
-            this.micChunksR.push(new Float32Array(inR));
-          };
-
-          const silentZero = this.ctx.createGain();
-          silentZero.gain.value = 0;
-
-          this.micSrcNode.connect(this.micAnalyser);
-          this.micSrcNode.connect(this.micProcNode);
-          this.micProcNode.connect(silentZero);
-          silentZero.connect(this.ctx.destination);
-
-          if (dawState.micCountIn && !dawState.isPlaying) {
-            const beatSec = 60 / dawState.bpm;
-            for (let b = 0; b < 4; b++) {
-              synthMetronome(this.ctx, this.masterGain, this.ctx.currentTime + b * beatSec, b === 0);
-            }
-            toast('Vorzähler (4 Beats)...', 'info');
-            setTimeout(() => {
-              dawState.isRecordingMic = true;
-              dawState.micRecStartTime = performance.now();
-              updateMicUI();
-              if (!dawState.isPlaying) this.play();
-              toast(`Mikrofon-Aufnahme läuft auf ${micTr.num} | ${micTr.name}!`, 'warn');
-            }, beatSec * 4 * 1000);
-          } else {
-            dawState.isRecordingMic = true;
-            dawState.micRecStartTime = performance.now();
-            updateMicUI();
-            if (!dawState.isPlaying) this.play();
-            toast(`Mikrofon-Aufnahme läuft auf ${micTr.num} | ${micTr.name}!`, 'warn');
-          }
-        } catch (err) {
-          console.error(err);
-          toast('Kein Mikrofon gefunden oder Berechtigung verweigert.', 'error');
-        }
-      }
-
-      stopMicRecording() {
-        if (!dawState.isRecordingMic) return;
-        dawState.isRecordingMic = false;
-
-        if (this.micProcNode) { this.micProcNode.disconnect(); this.micProcNode = null; }
-        if (this.micSrcNode) { this.micSrcNode.disconnect(); this.micSrcNode = null; }
-        if (this.micStream) { this.micStream.getTracks().forEach(t => t.stop()); this.micStream = null; }
-
-        if (this.micChunksL.length > 0 && this.ctx) {
-          const totalLen = this.micChunksL.reduce((s, a) => s + a.length, 0);
-          const buf = this.ctx.createBuffer(2, totalLen, this.ctx.sampleRate);
-          const outL = buf.getChannelData(0);
-          const outR = buf.getChannelData(1);
-          let off = 0;
-          for (let i = 0; i < this.micChunksL.length; i++) {
-            outL.set(this.micChunksL[i], off);
-            outR.set(this.micChunksR[i], off);
-            off += this.micChunksL[i].length;
-          }
-          const micTr = dawState.tracks.find(t => t.id === dawState.recordingMicTrackId) || dawState.tracks.find(t => t.type === 'mic');
-          if (micTr) {
-            dawState.buffers[micTr.id] = buf; delete micTr.clips;
-            renderMultiTrackLanes();
-            toast(`Vocal-Take auf ${micTr.num} | ${micTr.name} gespeichert!`, 'success');
-          }
-        }
-        updateMicUI();
-      }
+      /* Mikrofon: aufnahme.js. „● Rec“ an der Spur öffnet die Aufnahmen, während der Aufnahme beendet es sie. */
+      toggleMicRecording(id = null) { if (SunRec.active()) SunRec.stop(); else TakesUI.open(id); }
+      stopMicRecording() { SunRec.stop(); }
     }
 
     const audioEngine = new ProDawAudioEngine();

@@ -363,23 +363,13 @@
            TAB 2: DRUM-, 808- & FX-SEQUENCER
            ===================================================================== -->
       <div id="tab-panel-drums" class="dock-tab-panel hidden p-3.5 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-daw-bg p-2.5 rounded-xl border border-daw-border">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold text-white">16-Step Drum-, 808- &amp; FX-Sequencer</span>
-            <span class="text-[11px] text-slate-400 hidden sm:inline">Ersetzt schwaches KI-Low-End durch Club-Druck</span>
-          </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button data-drumpreset="techno44" class="drum-preset-btn px-2.5 py-1 rounded-lg bg-daw-surface hover:bg-daw-elevated text-xs text-cyan-300 border border-daw-border">Techno 4/4 + Offbeat</button>
-            <button data-drumpreset="hardtrance" class="drum-preset-btn px-2.5 py-1 rounded-lg bg-daw-surface hover:bg-daw-elevated text-xs text-purple-300 border border-daw-border">Hard Trance Gallop</button>
-            <button data-drumpreset="boombap" class="drum-preset-btn px-2.5 py-1 rounded-lg bg-daw-surface hover:bg-daw-elevated text-xs text-emerald-300 border border-daw-border">Hip-Hop Boom-Bap</button>
-            <button data-drumpreset="trap808" class="drum-preset-btn px-2.5 py-1 rounded-lg bg-daw-surface hover:bg-daw-elevated text-xs text-amber-300 border border-daw-border">Trap 808 Bounce</button>
-            <button data-drumpreset="clear" class="drum-preset-btn px-2.5 py-1 rounded-lg bg-daw-surface hover:bg-daw-elevated text-xs text-slate-400 border border-daw-border">Leeren</button>
-          </div>
-        </div>
+        <!-- Muster A–D, Vorlagen, Anschlag, Swing und Songteile: audio/drums/muster.js -->
+        <div id="dm-head" class="dm-card bg-daw-bg rounded-xl border border-daw-border"></div>
 
-        <!-- 4 Sequencer Rows -->
-        <div class="bg-daw-bg rounded-xl border border-daw-border p-3 space-y-2.5">
-          <!-- Kick · Bass/808 · Hi-Hat/Clap · FX: Beschriftung und Schritte aus drum_sequencer.js -->
+        <!-- 5 Sequencer Rows -->
+        <div class="dm-grid bg-daw-bg rounded-xl border border-daw-border p-3 space-y-2.5">
+          <div id="dm-tool"></div>
+          <!-- Kick · Bass/808 · Clap · Hi-Hat · FX: Beschriftung und Schritte aus drum_sequencer.js -->
           <div class="sq-row flex items-center gap-2.5">
             <div class="sq-lb" id="sq-lb-kick" style="--c:#38bdf8"></div>
             <div id="grid-seq-kick" class="sq-g grid gap-1 flex-1"></div>
@@ -387,6 +377,10 @@
           <div class="sq-row flex items-center gap-2.5">
             <div class="sq-lb" id="sq-lb-bass" style="--c:#34d399"></div>
             <div id="grid-seq-bass" class="sq-g grid gap-1 flex-1"></div>
+          </div>
+          <div class="sq-row flex items-center gap-2.5">
+            <div class="sq-lb" id="sq-lb-clap" style="--c:#fb7185"></div>
+            <div id="grid-seq-clap" class="sq-g grid gap-1 flex-1"></div>
           </div>
           <div class="sq-row flex items-center gap-2.5">
             <div class="sq-lb" id="sq-lb-hat" style="--c:#fbbf24"></div>
@@ -397,6 +391,8 @@
             <div id="grid-seq-fx" class="sq-g grid gap-1 flex-1"></div>
           </div>
         </div>
+
+        <div id="dm-song" class="dm-card bg-daw-bg rounded-xl border border-daw-border"></div>
 
         <!-- Sound Shaping for Kick, 808 & FX -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -506,40 +502,11 @@
           </div>
         </div>
 
-        <!-- Right: Live Microphone Recorder -> Track 08 (5 cols) -->
-        <div class="lg:col-span-5 bg-gradient-to-br from-rose-950/35 to-daw-bg rounded-xl border border-rose-500/40 p-3.5 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span id="mic-rec-dot" class="w-3 h-3 rounded-full bg-slate-600"></span>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Mikrofon-Aufnahme</h3>
-            </div>
-            <span id="mic-rec-clock" class="font-mono text-xs text-slate-300">00:00.0</span>
-          </div>
-
-          <p class="text-[11px] text-slate-400">
-            Nimmt deine eigenen Rap-Parts oder Adlibs direkt über das Mikrofon auf und legt die Wellenform synchron auf eine <strong class="text-white">eigene Mikrofon-Spur</strong>.
-          </p>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="btn-mic-toggle" class="flex-1 py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-lg shadow-rose-600/25 transition flex items-center justify-center gap-1.5">
-              <span id="lbl-mic-btn">● Aufnahme starten</span>
-            </button>
-
-            <button id="btn-mic-countin" class="py-2 px-2.5 rounded-lg bg-daw-surface hover:bg-daw-elevated text-amber-300 border border-daw-border text-xs font-semibold transition">
-              Vorzähler: AN
-            </button>
-
-            <button id="btn-mic-delete" class="py-2 px-2.5 rounded-lg bg-daw-surface hover:bg-daw-elevated text-slate-300 border border-daw-border text-xs font-semibold transition">
-              Take löschen
-            </button>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-mono text-slate-400">MIC PEGEL</span>
-            <div class="flex-1 h-2.5 bg-daw-surface rounded-full overflow-hidden border border-daw-border">
-              <div id="mic-vu-fill" class="h-full w-0 bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-75"></div>
-            </div>
-          </div>
+        <!-- Mikrofon: öffnet die Aufnahmen (audio/aufnahme/) -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-rose-950/35 to-daw-bg rounded-xl border border-rose-500/40 p-3.5 flex flex-col gap-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-300">Mikrofon-Aufnahme</h3>
+          <p class="text-xs text-slate-300">Wähle einen Songteil, nimm ihn so oft auf, wie du willst, und setze die besten Stellen zusammen.</p>
+          <button id="btn-mic-toggle" class="min-h-[46px] px-3 rounded-lg bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">● Aufnahmen öffnen</button>
         </div>
       </div>
 

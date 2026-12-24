@@ -5,7 +5,7 @@
      */
     function renderArrangementHeaderBar() {
       const bar = document.getElementById('arrangement-header-bar');
-      bar.innerHTML = '';
+      bar.innerHTML = ''; if (window.SunDrums) SunDrums.paint();
       const totalBars = audioEngine.getTotalArrangementBars();
       const extraBars = totalBars - audioEngine.getSectionBarsSum();
       let cursorBar = 0;
@@ -157,7 +157,7 @@
           `;
         } else if (tr.type === 'mic') {
           const isThisRec = dawState.isRecordingMic && dawState.recordingMicTrackId === tr.id;
-          quickActionHtml = `<button data-micrec="${tr.id}" class="tr-keep tr-mic-arm-btn px-1.5 py-0.5 rounded ${isThisRec ? 'bg-rose-500 text-white animate-pulse' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'} text-[9px] font-mono font-bold">● Rec</button>`;
+          quickActionHtml = `<button data-micrec="${tr.id}" class="tr-keep tr-mic-arm-btn px-1.5 py-0.5 rounded ${isThisRec ? 'bg-rose-500 text-white animate-pulse' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'} text-[9px] font-mono font-bold">● Rec${(tr.takes || []).length ? ' · ' + tr.takes.length : ''}</button>`;
         } else if (tr.type === 'midi') {
           const isActiveMidi = tr.id === dawState.activeMidiTrackId;
           quickActionHtml = `<select data-inst="${tr.id}" title="Instrument dieser Spur" aria-label="Instrument" style="touch-action:manipulation" class="tr-inst-select max-w-[88px] px-1 py-0.5 rounded bg-daw-surface text-purple-200 border border-daw-border text-[9px] font-mono font-bold">${instrumentOptionsHtml(tr)}</select><button data-selmidi="${tr.id}" class="tr-selmidi-btn px-1.5 py-0.5 rounded ${isActiveMidi ? 'bg-purple-500 text-white border-purple-300' : 'bg-purple-500/20 text-purple-200 border-purple-500/40'} border text-[9px] font-mono font-bold">${isActiveMidi ? 'Aktiv' : 'Piano Roll'}</button>`;
@@ -165,7 +165,7 @@
 
         const headerDiv = document.createElement('div');
         headerDiv.className = tr.collapsed ? 'tr-head col-span-12 px-2.5 py-1.5 border-b border-daw-border bg-daw-panel/80 flex flex-col justify-between gap-1' : 'tr-head col-span-12 lg:col-span-4 xl:col-span-3 px-2.5 py-1.5 border-b lg:border-b-0 lg:border-r border-daw-border bg-daw-panel/80 flex flex-col justify-between gap-1';
-        const fxOn = Array.isArray(tr.fx) ? tr.fx.filter(x => x.enabled).length : 0, durStr = ((tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic') && dawState.buffers[tr.id]) ? formatTimeStr(Math.max(0, Array.isArray(tr.clips) ? ClipModel.end(tr) : dawState.buffers[tr.id].duration - dawState.startOffsetMs / 1000)) : '';
+        const fxOn = Array.isArray(tr.fx) ? tr.fx.filter(x => x.enabled).length : 0, durStr = ((tr.type === 'audio' || tr.type === 'stem' || tr.type === 'mic') && (dawState.buffers[tr.id] || (tr.clips || []).length)) ? formatTimeStr(Math.max(0, Array.isArray(tr.clips) ? ClipModel.end(tr) : dawState.buffers[tr.id].duration - dawState.startOffsetMs / 1000)) : '';
         const pm = window.SunPairs ? SunPairs.mode(tr) : '', meta = [durStr, pm === 'both' ? 'Audio + MIDI' : (pm === 'midi' || tr.type === 'midi') ? 'MIDI' : '', fxOn ? 'FX ' + fxOn : '', tr.collapsed ? 'eingeklappt' : ''].filter(Boolean).join(' · ');   // zweite Zeile der kompakten Ansicht
         headerDiv.innerHTML = `
           <div class="tr-l1 flex items-center justify-between gap-1.5">
@@ -395,7 +395,7 @@
     const bufId = b => { if (!b) return 0; if (!bufIds.has(b)) bufIds.set(b, ++bufNo); return bufIds.get(b) + ':' + b.length; };
     function laneSig(tr) {
       if (tr.type === 'midi') { const N = SunMidi.notesOf(tr); let q = 0; for (let i = 0; i < N.length; i++) q = (q * 31 + N[i].pitch * 7 + Math.round(N[i].start * 100) * 13 + Math.round(N[i].dur * 100)) | 0; return N.length + ',' + q + ',' + (tr.midiLen || 0); }
-      if (tr.type === 'kick' || tr.type === 'bass' || tr.type === 'fx') return (tr.type === 'kick' ? dawState.seqKick : tr.type === 'bass' ? dawState.seqBass : dawState.seqFx).join('');
+      if (tr.type === 'kick' || tr.type === 'bass' || tr.type === 'fx') return SunDrums.sig();
       return bufId(dawState.buffers[tr.id]) + (Array.isArray(tr.clips) ? JSON.stringify(tr.clips) + tr.clips.map(c => bufId(dawState.buffers[c.src || tr.id])).join() : '') + (dawState.isRecordingMic ? Math.floor(performance.now() / 300) : '');
     }
     function drawLaneStatic(ctx, tr, w, h, totalBars, totalSec, trimSec) {
@@ -463,12 +463,12 @@
       } else if (tr.type === 'kick' || tr.type === 'bass' || tr.type === 'fx') {
         const totalSteps = totalBars * 16;
         const stepW = w / totalSteps;
-        const pattern = tr.type === 'kick' ? dawState.seqKick : (tr.type === 'bass' ? dawState.seqBass : dawState.seqFx);
-        for (let s = 0; s < totalSteps; s++) {
-          if (pattern[s % 16]) {
-            const x = s * stepW;
-            const bh = tr.type === 'kick' ? h * 0.65 : h * 0.5;
-            ctx.fillRect(x, h - bh - 4, Math.max(2, stepW - 1), bh);
+        for (let b = 0; b < totalBars; b++) {
+          const P = SunDrums.at(b, true), pattern = P[tr.type], full = tr.type === 'kick' ? h * 0.65 : h * 0.5;
+          for (let i = 0; i < 16; i++) {
+            const x = (b * 16 + i) * stepW, bw = Math.max(2, stepW - 1);
+            if (pattern[i]) { const bh = full * Math.min(1.2, 0.35 + 0.65 * pattern[i]); ctx.fillRect(x, h - bh - 4, bw, bh); }
+            if (tr.type === 'kick') { if (P.clap[i]) ctx.fillRect(x, 3, bw, 5); else if (P.hat[i]) ctx.fillRect(x, 3, bw, 2); }   /* Clap und Hi-Hat als Marken am oberen Rand */
           }
         }
       }
